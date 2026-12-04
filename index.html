@@ -150,7 +150,11 @@ input[type=range]{width:100%;accent-color:var(--gen)}
 .pvsteps i{flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--stroke)}
 .pvsteps b{font-family:var(--f-display)}
 .pflowwrap{overflow-x:auto}
-.pflow{display:block;width:100%;min-width:560px;height:auto}
+.pfbox{position:relative;min-width:560px;container-type:inline-size}
+.pflow{display:block;width:100%;height:auto}
+.pflbl{position:absolute;inset:0;pointer-events:none}
+.pft{position:absolute;transform:translate(-50%,-78%);white-space:nowrap;font-weight:700;color:var(--fg);font-size:15px;font-size:1.78cqw;line-height:1.2}
+.pft.sub{color:var(--muted);font-weight:600;font-size:12px;font-size:1.45cqw}
 .pflow text{font-family:var(--f-body);font-size:16px;font-weight:700;fill:var(--fg)}
 .pflow .sub{font-size:13px;font-weight:600;fill:var(--muted)}
 .pflow .dc{stroke:var(--solar);stroke-width:6;stroke-linecap:round;stroke-dasharray:6 10;fill:none;animation:flowdash .8s linear infinite}
@@ -308,10 +312,13 @@ body.present .gfs{background:var(--chip);color:#25241f}
 @media (max-width:920px){.side .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.side .stats{grid-template-columns:1fr}.cmp .r{grid-template-columns:72px 1fr 84px}}
 /* ---------- phone: readable text ---------- */
-.lblin{transform-box:fill-box;transform-origin:center}
+#scene .lbl{display:none}
+.lbllayer{position:absolute;inset:0;pointer-events:none}
+.hl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;direction:rtl;unicode-bidi:isolate;font-family:var(--f-body);font-weight:700;font-size:var(--lfs,12px);line-height:1.45;color:#25241f;background:var(--chip);border:1.5px solid var(--stroke);border-radius:999px;padding:1px 9px}
+.hl.off{background:#e3ddd0}
+.hl.bad{background:#ffc9c2}
 @media (max-width:600px){
   body{font-size:16px;line-height:1.75}
-  .lblin{transform:scale(1.75)}
   .tag{font-size:13px}
   .lbl,.sub,.eyebrow{font-size:13.5px}
   .mut,.plead,.calhead p,.note,.tile span{font-size:14.5px;line-height:1.8}
@@ -320,9 +327,9 @@ body.present .gfs{background:var(--chip);color:#25241f}
   .sec h2,.calhead h2{font-size:21px}
   .cmp .r{font-size:14px}
   .tile b{font-size:16px}
-  .pflow{min-width:720px}
-  .pflow text{font-size:18px}
-  .pflow .sub{font-size:15px}
+  .pfbox{min-width:720px}
+  .pft{font-size:2cqw}
+  .pft.sub{font-size:1.67cqw}
   .pflowwrap::after{content:"← ڕایبکێشە بۆ بینینی هەمووی →";display:block;position:sticky;right:0;width:calc(100vw - 60px);text-align:center;font-size:13px;color:var(--muted);padding-top:4px}
   #compare table,#compare tbody,#compare tr,#compare td{display:block;min-width:0;width:auto}
   #compare thead{display:none}
@@ -523,37 +530,34 @@ body.present .gfs{background:var(--chip);color:#25241f}
     <article class="sec card wide" id="to-home">
       <div class="sechead"><h2>لە تاقەوە بۆ ماڵ</h2><button class="btn" id="flowPlay" type="button">❚❚ وەستان</button></div>
       <div class="pflowwrap">
-        <svg class="pflow" id="pflow" viewBox="0 0 900 200" role="img" aria-label="تاقەی شەمسی کارەبای DC دەدات، ئینڤێرتەر دەیکات بە AC و دەچێتە ماڵ، زیادەکەشی دەچێتە پاتری">
+        <div class="pfbox">
+          <svg class="pflow" id="pflow" viewBox="0 0 900 200" role="img" aria-label="تاقەی شەمسی کارەبای DC دەدات، ئینڤێرتەر دەیکات بە AC و دەچێتە ماڵ، زیادەکەشی دەچێتە پاتری">
           <defs><clipPath id="acClip"><rect x="170" y="36" width="250" height="68"/></clipPath></defs>
           <g transform="translate(745,28)">
             <polygon points="12,0 128,0 140,66 0,66" fill="#3a62d6" stroke="var(--stroke)" stroke-width="2" stroke-linejoin="round"/>
             <path d="M50 0 46 66 M90 0 94 66 M6 33h128" stroke="#9fb6f0" stroke-width="1.5" fill="none"/>
             <path d="M30 66v20 M110 66v20" stroke="var(--stroke)" stroke-width="3"/>
           </g>
-          <text x="815" y="140" text-anchor="middle" direction="rtl">تاقەی شەمسی</text>
           <line class="dc" x1="735" y1="70" x2="540" y2="70"/>
           <circle class="spark" cx="730" cy="70" r="6"/><circle class="spark s2" cx="730" cy="70" r="6"/><circle class="spark s3" cx="730" cy="70" r="6"/>
-          <text class="sub" x="637" y="46" text-anchor="middle">DC · ڕاستەوخۆ</text>
           <rect x="425" y="38" width="110" height="64" rx="10" fill="var(--card)" stroke="var(--stroke)" stroke-width="2"/>
           <line x1="432" y1="96" x2="528" y2="44" stroke="var(--line)" stroke-width="1.5"/>
           <path d="M442 56h28 M442 64h28" stroke="var(--solar)" stroke-width="3"/>
           <path d="M488 82 q8 -14 16 0 t16 0" stroke="var(--grid)" stroke-width="3" fill="none"/>
-          <text x="480" y="24" text-anchor="middle" direction="rtl">ئینڤێرتەر</text>
           <g clip-path="url(#acClip)"><path class="acp" d="M110 70 q15 -30 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0"/></g>
-          <text class="sub" x="295" y="30" text-anchor="middle">AC · گۆڕاو</text>
           <g transform="translate(60,30)">
             <path d="M10 40 L55 6 L100 40" fill="none" stroke="var(--stroke)" stroke-width="3" stroke-linejoin="round"/>
             <rect x="20" y="38" width="70" height="48" fill="#f7f4ec" stroke="var(--stroke)" stroke-width="2"/>
             <rect class="glowwin" x="32" y="50" width="16" height="14" fill="#ffd65a" stroke="var(--stroke)"/>
             <rect x="58" y="58" width="16" height="28" fill="#9c6c3d" stroke="var(--stroke)"/>
           </g>
-          <text x="115" y="140" text-anchor="middle" direction="rtl">ماڵ</text>
           <line class="br" x1="480" y1="104" x2="480" y2="138"/>
           <rect x="455" y="140" width="50" height="34" rx="5" fill="var(--card)" stroke="var(--stroke)" stroke-width="2"/>
           <rect x="461" y="146" width="28" height="22" fill="var(--batt)"/>
           <rect x="505" y="150" width="5" height="14" fill="var(--stroke)"/>
-          <text x="560" y="162" text-anchor="middle" direction="rtl">پاتری</text>
         </svg>
+          <div class="pflbl" aria-hidden="true" dir="rtl"><span class="pft" style="left:90.56%;top:70.00%">تاقەی شەمسی</span><span class="pft sub" style="left:70.78%;top:23.00%">DC · ڕاستەوخۆ</span><span class="pft" style="left:53.33%;top:12.00%">ئینڤێرتەر</span><span class="pft sub" style="left:32.78%;top:15.00%">AC · گۆڕاو</span><span class="pft" style="left:12.78%;top:70.00%">ماڵ</span><span class="pft" style="left:62.22%;top:81.00%">پاتری</span></div>
+        </div>
       </div>
     </article>
 
@@ -639,7 +643,8 @@ function wire(id,arr,color){
   const p=arr.map(a=>P(a[0],a[1],0).map(n=>n.toFixed(1)).join(',')).join(' ');
   return `<g id="${id}" class="wire" style="--c:${color}"><polyline class="under" points="${p}"/><polyline class="core" points="${p}"/><polyline class="flow" points="${p}"/></g>`;
 }
-function label(id,x,y,z){const p=P(x,y,z);return `<g id="${id}" class="lbl" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><g class="lblin"><rect class="lblbg" rx="9" height="20" y="-10"/><text class="lbltxt" text-anchor="middle" dominant-baseline="central" direction="rtl"></text></g></g>`;}
+const LBLP={};
+function label(id,x,y,z){const p=P(x,y,z);LBLP[id]=p;return `<g id="${id}" class="lbl" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><g class="lblin"><rect class="lblbg" rx="9" height="20" y="-10"/><text class="lbltxt" text-anchor="middle" dominant-baseline="central" direction="rtl"></text></g></g>`;}
 
 // ---------- build scene ----------
 let s='';
@@ -779,6 +784,15 @@ svg.querySelectorAll('.win').forEach(w=>{const c=w.cloneNode();c.setAttribute('c
 svg.insertAdjacentHTML('beforeend','<polygon id="focus" class="focus" points="" opacity="0"/>');
 // re-attach labels above night overlay
 ['tGrid','tSol','tGen','tHouse','tBatt'].forEach(id=>svg.appendChild(svg.querySelector('#'+id)));
+// Kurdish labels are drawn as HTML on top of the picture: some browsers draw RTL text inside SVG backwards.
+const lblLayer=document.createElement('div');lblLayer.className='lbllayer';lblLayer.setAttribute('aria-hidden','true');svg.after(lblLayer);
+const HL={};Object.keys(LBLP).forEach(id=>{const d=document.createElement('span');d.className='hl';d.dir='rtl';lblLayer.appendChild(d);HL[id]=d;});
+function placeLabels(){const m=svg.getScreenCTM();if(!m)return;const host=lblLayer.parentElement,hr=host.getBoundingClientRect();
+  const ox=hr.left+host.clientLeft,oy=hr.top+host.clientTop;
+  lblLayer.style.setProperty('--lfs',Math.max(12,Math.min(17,13*m.a)).toFixed(1)+'px');
+  for(const id in LBLP){const [x,y]=LBLP[id];HL[id].style.left=(m.a*x+m.c*y+m.e-ox).toFixed(1)+'px';HL[id].style.top=(m.b*x+m.d*y+m.f-oy).toFixed(1)+'px';}}
+if('ResizeObserver' in window) new ResizeObserver(placeLabels).observe(svg);
+addEventListener('resize',placeLabels);addEventListener('load',placeLabels);requestAnimationFrame(placeLabels);
 
 // ---------- simulation ----------
 const SOL_CAP=5, BATT_CAP=10, BATT_P=3, GEN_CAP=4, MIN_SOC=.2, GEN_START=.5;
@@ -859,12 +873,8 @@ function setWire(id,kw){const el=$(id);const on=kw>.03;el.classList.toggle('on',
   if(on) el.querySelector('.flow').style.animationDuration=Math.max(.25,Math.min(2.2,1.6/kw))+'s';}
 const lblCache={};
 function setLabel(id,text,state){
-  const g=$(id);g.setAttribute('class','lbl'+(state?' lbl-'+state:''));
-  if(lblCache[id]===text) return; lblCache[id]=text;
-  const tx=g.querySelector('text');tx.textContent=text;
-  let w=0;try{w=tx.getComputedTextLength();}catch(e){}
-  if(!w) w=text.length*7;
-  const r=g.querySelector('rect');r.setAttribute('width',(w+20).toFixed(0));r.setAttribute('x',(-(w+20)/2).toFixed(0));
+  const h=HL[id];h.className='hl'+(state?' '+state:'');
+  if(lblCache[id]===text) return; lblCache[id]=text;h.textContent=text;
 }
 // sky colours through the day: [hour, top, bottom]
 const SKY=[[0,'#0b1440','#1f2a5c'],[5,'#1a2150','#3a3f6e'],[6.2,'#f39a68','#fcd9a6'],[7.3,'#f8c08e','#fdebc9'],[8.6,'#8cc4ef','#e2f0f6'],
