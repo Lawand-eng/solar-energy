@@ -137,6 +137,36 @@ input[type=range]{width:100%;accent-color:var(--gen)}
 .co2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .co2 .stat .big small{font-size:13px}
 .lesson{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+/* animated PV cell + panel-to-home flow + icon tiles */
+.pv{display:flex;flex-direction:column;gap:12px}
+.pvwrap{border-radius:12px;border:1.5px dashed var(--line);overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--solar) 12%,var(--card)),var(--card) 70%)}
+#pvCanvas{display:block;width:100%;aspect-ratio:960/440;max-width:100%}
+.pvctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.pvctl label{font-size:12.5px;color:var(--muted);font-weight:600}
+.pvctl input{width:200px;max-width:100%;accent-color:var(--solar)}
+.pvsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;counter-reset:s}
+.pvsteps li{counter-increment:s;display:flex;align-items:center;gap:8px;font-size:13.5px;line-height:1.5;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.pvsteps li::before{content:counter(s,arabic-indic);flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--chip);color:#25241f;border:1.5px solid var(--stroke);font-weight:700;font-size:13px}
+.pvsteps i{flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--stroke)}
+.pvsteps b{font-family:var(--f-display)}
+.flowwrap{overflow-x:auto}
+.flow{display:block;width:100%;min-width:560px;height:auto}
+.flow text{font-family:var(--f-body);font-size:16px;font-weight:700;fill:var(--fg)}
+.flow .sub{font-size:13px;font-weight:600;fill:var(--muted)}
+.flow .dc{stroke:var(--solar);stroke-width:6;stroke-linecap:round;stroke-dasharray:6 10;fill:none;animation:flowdash .8s linear infinite}
+.flow .acp{stroke:var(--grid);stroke-width:4;fill:none;animation:acmove 1s linear infinite}
+.flow .br{stroke:var(--batt);stroke-width:5;stroke-linecap:round;stroke-dasharray:4 8;animation:flowdash .8s linear infinite}
+@keyframes flowdash{to{stroke-dashoffset:-16}}
+@keyframes acmove{to{transform:translateX(-60px)}}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 10px;border-radius:12px;border:1.5px solid var(--line);min-width:0}
+.tile svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tiles.good .tile{color:var(--batt);background:color-mix(in srgb,var(--batt) 9%,var(--card))}
+.tiles.warn .tile{color:var(--gen);background:color-mix(in srgb,var(--gen) 9%,var(--card))}
+.tile b{color:var(--fg);font-family:var(--f-display);font-size:15px;line-height:1.4}
+.tile span{color:var(--muted);font-size:12.5px}
+@media (max-width:760px){.pvsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion: reduce){.flow .dc,.flow .acp,.flow .br{animation:none}}
 .sec{padding:16px 18px;min-width:0}
 .sec.wide{grid-column:1/-1}
 .sec h2{font-family:var(--f-display);font-size:18px;margin:0 0 8px;line-height:1.4}
@@ -414,14 +444,60 @@ body.present .gfs{background:var(--chip);color:#25241f}
   </section>
 
   <section class="lesson">
-    <article class="sec card wide">
-      <h2>سیستەمی سۆلار چۆن کار دەکات؟</h2>
-      <ol class="steps">
-        <li><span class="n">١</span><b>پانێڵی سۆلار</b>تیشکی خۆر دەگۆڕێت بۆ کارەبای DC.</li>
-        <li><span class="n">٢</span><b>ئینڤێرتەر</b>کارەبای DC دەگۆڕێت بۆ AC کە ئامێرەکانی ماڵ بەکاری دەهێنن.</li>
-        <li><span class="n">٣</span><b>پاتری</b>کارەبای زیادەی ڕۆژ هەڵدەگرێت بۆ شەو و کاتی بڕانی کارەبا.</li>
-        <li><span class="n">٤</span><b>ماڵ</b>گڵۆپ، سەلاجە، فێنک‌کەرەوە و ئامێرەکانی تر کارەبا وەردەگرن.</li>
+    <article class="sec card wide pv">
+      <h2>تاقەی شەمسی چۆن کارەبا دروست دەکات؟</h2>
+      <div class="pvwrap"><canvas id="pvCanvas" role="img" aria-label="تیشکی خۆر (فۆتۆن) لە تاقەی شەمسی دەدات، ئەلیکترۆن ئازاد دەبێت و بە وایەردا دەڕوات و گڵۆپەکە داگیرسێنێت"></canvas></div>
+      <div class="pvctl">
+        <label for="pvSun">هێزی تیشکی خۆر</label>
+        <input type="range" id="pvSun" min="0" max="100" value="80">
+        <div class="seg" id="pvSky" role="group" aria-label="کەشوهەوا">
+          <button type="button" data-v="clear" aria-pressed="true">☀ ساماڵ</button>
+          <button type="button" data-v="cloudy" aria-pressed="false">☁ هەور</button>
+        </div>
+        <button class="btn" id="pvPlay" type="button">❚❚ وەستان</button>
+      </div>
+      <ol class="pvsteps">
+        <li><i style="background:#ffe066"></i><span><b>فۆتۆن</b> لە تاقەکە دەدات</span></li>
+        <li><i style="background:#5fb3ff"></i><span><b>ئەلیکترۆن</b> ئازاد دەبێت</span></li>
+        <li><i style="background:#ffcf5a"></i><span><b>وایەر</b>: ڕۆیشتنی ئەلیکترۆن = کارەبا</span></li>
+        <li><i style="background:#ffd65a"></i><span><b>گڵۆپ</b> داگیرسێت</span></li>
       </ol>
+    </article>
+
+    <article class="sec card wide">
+      <h2>لە تاقەوە بۆ ماڵ</h2>
+      <div class="flowwrap">
+        <svg class="flow" viewBox="0 0 900 200" role="img" aria-label="تاقەی شەمسی کارەبای DC دەدات، ئینڤێرتەر دەیکات بە AC و دەچێتە ماڵ، زیادەکەشی دەچێتە پاتری">
+          <defs><clipPath id="acClip"><rect x="170" y="36" width="250" height="68"/></clipPath></defs>
+          <g transform="translate(745,28)">
+            <polygon points="12,0 128,0 140,66 0,66" fill="#3a62d6" stroke="var(--stroke)" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M50 0 46 66 M90 0 94 66 M6 33h128" stroke="#9fb6f0" stroke-width="1.5" fill="none"/>
+            <path d="M30 66v20 M110 66v20" stroke="var(--stroke)" stroke-width="3"/>
+          </g>
+          <text x="815" y="140" text-anchor="middle" direction="rtl">تاقەی شەمسی</text>
+          <line class="dc" x1="735" y1="70" x2="540" y2="70"/>
+          <text class="sub" x="637" y="46" text-anchor="middle">DC · ڕاستەوخۆ</text>
+          <rect x="425" y="38" width="110" height="64" rx="10" fill="var(--card)" stroke="var(--stroke)" stroke-width="2"/>
+          <line x1="432" y1="96" x2="528" y2="44" stroke="var(--line)" stroke-width="1.5"/>
+          <path d="M442 56h28 M442 64h28" stroke="var(--solar)" stroke-width="3"/>
+          <path d="M488 82 q8 -14 16 0 t16 0" stroke="var(--grid)" stroke-width="3" fill="none"/>
+          <text x="480" y="24" text-anchor="middle" direction="rtl">ئینڤێرتەر</text>
+          <g clip-path="url(#acClip)"><path class="acp" d="M110 70 q15 -30 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0"/></g>
+          <text class="sub" x="295" y="30" text-anchor="middle">AC · گۆڕاو</text>
+          <g transform="translate(60,30)">
+            <path d="M10 40 L55 6 L100 40" fill="none" stroke="var(--stroke)" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="20" y="38" width="70" height="48" fill="#f7f4ec" stroke="var(--stroke)" stroke-width="2"/>
+            <rect x="32" y="50" width="16" height="14" fill="#ffd65a" stroke="var(--stroke)"/>
+            <rect x="58" y="58" width="16" height="28" fill="#9c6c3d" stroke="var(--stroke)"/>
+          </g>
+          <text x="115" y="140" text-anchor="middle" direction="rtl">ماڵ</text>
+          <line class="br" x1="480" y1="104" x2="480" y2="138"/>
+          <rect x="455" y="140" width="50" height="34" rx="5" fill="var(--card)" stroke="var(--stroke)" stroke-width="2"/>
+          <rect x="461" y="146" width="28" height="22" fill="var(--batt)"/>
+          <rect x="505" y="150" width="5" height="14" fill="var(--stroke)"/>
+          <text x="560" y="162" text-anchor="middle" direction="rtl">پاتری</text>
+        </svg>
+      </div>
     </article>
 
     <article class="sec card wide">
@@ -440,29 +516,23 @@ body.present .gfs{background:var(--chip);color:#25241f}
     </article>
 
     <article class="sec card">
-      <h2>سوودە ژینگەییەکانی سۆلار</h2>
-      <ul>
-        <li>گازی CO₂ دروست ناکات، بۆیە گەرمبوونی زەوی کەم دەکاتەوە.</li>
-        <li>هەوای گەڕەک پاک دەبێت چونکە دووکەڵی مۆلیدەکان کەم دەبێتەوە.</li>
-        <li>دەنگە دەنگی مۆلیدە نامێنێت.</li>
-        <li>پێویستی بە سووتەمەنی نییە، بۆیە نەوت و گاز دەپارێزرێت.</li>
-        <li>کوردستان ساڵانە زیاتر لە ٣٠٠٠ کاتژمێر خۆری هەیە، کە بۆ سۆلار زۆر گونجاوە.</li>
-      </ul>
+      <h2>سوودەکان</h2>
+      <div class="tiles good">
+        <div class="tile"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 23h14a5 5 0 0 0 0-10 7 7 0 0 0-13-1 5.5 5.5 0 0 0-1 11z"/><path d="M5 28 27 4"/></svg><b>بێ دووکەڵ</b><span>CO₂ دەرناکات</span></div>
+        <div class="tile"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h5l6-5v18l-6-5H5z"/><path d="M21 12l6 8M27 12l-6 8"/></svg><b>بێدەنگ</b><span>نە دەنگ، نە بۆن</span></div>
+        <div class="tile"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="6"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M7 7l3 3M22 22l3 3M25 7l-3 3M10 22l-3 3"/></svg><b>سووتەمەنی ناوێت</b><span>خۆر بێبەرامبەرە</span></div>
+        <div class="tile"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3"/></svg><b>٣٧٥٠ کاتژمێر</b><span>خۆر لە ساڵێکدا لە هەولێر</span></div>
+      </div>
     </article>
 
     <article class="sec card">
       <h2>کەموکوڕییەکان</h2>
-      <ul>
-        <li>تێچووی سەرەتایی پانێڵ و پاتری بەرزە.</li>
-        <li>شەوان و ڕۆژانی هەوراوی بەرهەم کەم دەبێتەوە.</li>
-        <li>پاتری کۆن دەبێت بە شێوەیەکی دروست ڕیسایکل بکرێت، نەک فڕێ بدرێت.</li>
-        <li>پانێڵ پێویستی بە پاککردنەوەی خۆڵ و تۆز هەیە.</li>
-      </ul>
-    </article>
-
-    <article class="sec card wide">
-      <h2>ئەنجام</h2>
-      <p>تێکەڵکردنی سۆلار لەگەڵ پاتری، پشتبەستن بە مۆلیدە زۆر کەم دەکاتەوە. لە سیمولەیشنەکەدا کەشوهەوا بکە بە «ساماڵ» و مۆلیدە بکە بە «کوژاوە»، ئینجا سەیری بکە ماڵەکە چەند کاتژمێر بە سۆلار و پاتری کار دەکات. پاشان کەشوهەوا بکە بە «هەوراوی» و جیاوازییەکە ببینە.</p>
+      <div class="tiles warn">
+        <div class="tile"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="9" width="24" height="14" rx="2"/><circle cx="16" cy="16" r="3"/></svg><b>تێچووی سەرەتا</b><span>نزیکەی ٩ ملیۆن دینار</span></div>
+        <div class="tile"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21 5a11 11 0 1 0 6 17A9 9 0 0 1 21 5z"/></svg><b>شەو و هەور</b><span>بەرهەم کەم دەبێت</span></div>
+        <div class="tile"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 13a9 9 0 0 1 15-4l2 2M25 6v5h-5M24 19a9 9 0 0 1-15 4l-2-2M7 26v-5h5"/></svg><b>ڕیسایکلی پاتری</b><span>فڕێی مەدە</span></div>
+        <div class="tile"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 23l5-12h19l-5 12z"/><circle cx="13" cy="16" r="1"/><circle cx="18" cy="14" r="1"/><circle cx="20" cy="19" r="1"/><circle cx="12" cy="20" r="1"/></svg><b>تۆز و خۆڵ</b><span>پاککردنەوەی دەوێت</span></div>
+      </div>
     </article>
 
     <article class="sec card wide refs" id="sources">
@@ -1029,6 +1099,114 @@ document.addEventListener('keydown',e=>{
 
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{for(const k in lblCache) delete lblCache[k];});
 requestAnimationFrame(frame);
+})();
+</script>
+<script>
+// ---------- animated photovoltaic cell: photons free electrons that flow through a wire and light a bulb ----------
+(function(){
+const cv=document.getElementById('pvCanvas');if(!cv||!cv.getContext)return;
+const ctx=cv.getContext('2d'),W=960,H=440,FONT='"Noto Sans Arabic",Tahoma,sans-serif';
+let S=1,C={};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
+function colors(){C={fg:css('--fg'),muted:css('--muted'),line:css('--line'),card:css('--card'),stroke:css('--stroke'),solar:css('--solar')};}
+colors();
+
+const SUN={x:120,y:96},CELL={x0:290,x1:660,top:150,glass:162,junc:226,bot:294,back:306};
+const WIRE=[[648,150],[648,104],[840,104],[840,352],[460,352],[460,306]];
+const segs=[];let TOTAL=0;
+for(let i=0;i<WIRE.length-1;i++){const a=WIRE[i],b=WIRE[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push({a,b,l,s:TOTAL});TOTAL+=l;}
+const BULB={x:840,y:228},BULB_D=segs[2].s+(BULB.y-104);
+function at(d){for(const g of segs){if(d<=g.s+g.l){const k=(d-g.s)/g.l;return[g.a[0]+(g.b[0]-g.a[0])*k,g.a[1]+(g.b[1]-g.a[1])*k];}}return WIRE[WIRE.length-1];}
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let intensity=.8,cloudy=false,playing=!reduce,visible=true,last=0,acc=0,glow=0,rate=0,rot=0;
+const photons=[],electrons=[],holes=[];
+function spawn(){const tx=CELL.x0+18+Math.random()*(CELL.x1-CELL.x0-60);photons.push({tx,dist:Math.hypot(tx-SUN.x,CELL.top-SUN.y),p:0});}
+function hit(x){const y=CELL.junc+(Math.random()*36-18);electrons.push({x,y,ph:0,d:0,passed:false,a:1});holes.push({x:x+5,y,a:1});}
+function step(dt){
+  rot+=dt*.3;
+  acc+=dt*16*intensity*(cloudy?.3:1);
+  while(acc>=1){spawn();acc-=1;}
+  for(let i=photons.length-1;i>=0;i--){const p=photons[i];p.p+=dt*560/p.dist;if(p.p>=1){photons.splice(i,1);if(Math.random()<.85)hit(p.tx);}}
+  let arrived=0;
+  for(let i=electrons.length-1;i>=0;i--){const e=electrons[i];
+    if(e.ph===0){e.y-=dt*110;if(e.y<=CELL.top+4){e.y=CELL.top+4;e.ph=1;}}
+    else if(e.ph===1){e.x+=dt*170;if(e.x>=WIRE[0][0]){e.ph=2;e.d=0;}}
+    else if(e.ph===2){e.d+=dt*190;if(!e.passed&&e.d>=BULB_D){e.passed=true;arrived++;}const q=at(e.d);e.x=q[0];e.y=q[1];if(e.d>=TOTAL)e.ph=3;}
+    else{e.y-=dt*60;e.a-=dt*1.6;if(e.a<=0)electrons.splice(i,1);}
+  }
+  for(let i=holes.length-1;i>=0;i--){const h=holes[i];h.y+=dt*45;h.a-=dt*.9;if(h.a<=0||h.y>CELL.bot-6)holes.splice(i,1);}
+  rate+=(arrived/Math.max(dt,1e-3)-rate)*Math.min(1,dt*2.5);
+  glow=Math.max(0,Math.min(1,rate/11));
+}
+function txt(s,x,y,size,color,align,weight){ctx.font=(weight||700)+' '+size+'px '+FONT;ctx.fillStyle=color;ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillText(s,x,y);}
+function cloud(x,y){ctx.beginPath();ctx.arc(x-24,y,16,0,7);ctx.arc(x,y-10,22,0,7);ctx.arc(x+24,y,16,0,7);ctx.rect(x-24,y,48,16);
+  ctx.strokeStyle=C.stroke;ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#f4f4f1';ctx.fill();}
+function draw(){
+  ctx.setTransform(S,0,0,S,0,0);ctx.clearRect(0,0,W,H);
+  // sun
+  ctx.save();ctx.translate(SUN.x,SUN.y);ctx.rotate(rot);ctx.strokeStyle=C.solar;ctx.lineWidth=4;ctx.lineCap='round';
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(Math.cos(a)*48,Math.sin(a)*48);ctx.lineTo(Math.cos(a)*62,Math.sin(a)*62);ctx.stroke();}
+  ctx.restore();
+  const sg=ctx.createRadialGradient(SUN.x,SUN.y,6,SUN.x,SUN.y,40);sg.addColorStop(0,'#fff3b0');sg.addColorStop(1,'#f2b51c');
+  ctx.beginPath();ctx.arc(SUN.x,SUN.y,38,0,7);ctx.fillStyle=sg;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=C.stroke;ctx.stroke();
+  if(cloudy)cloud(SUN.x+22,SUN.y+22);
+  txt('خۆر',SUN.x,SUN.y+88,17,C.fg);
+  txt('فۆتۆن (تیشک)',200,172,14,C.muted,'center',600);
+  // wire (under everything on the cell side)
+  ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();WIRE.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.strokeStyle=C.stroke;ctx.lineWidth=10;ctx.stroke();ctx.strokeStyle=glow>.05?'#ffcf5a':C.line;ctx.lineWidth=5;ctx.stroke();
+  // cell cross-section
+  const x0=CELL.x0,x1=CELL.x1,w=x1-x0;
+  ctx.fillStyle='#3f6fd8';ctx.fillRect(x0,CELL.glass,w,CELL.junc-CELL.glass);
+  ctx.fillStyle='#7a5cc8';ctx.fillRect(x0,CELL.junc,w,CELL.bot-CELL.junc);
+  ctx.fillStyle='#8d939c';ctx.fillRect(x0,CELL.bot,w,CELL.back-CELL.bot);
+  ctx.fillStyle='rgba(190,225,245,.85)';ctx.fillRect(x0,CELL.top,w,CELL.glass-CELL.top);
+  ctx.strokeStyle=C.stroke;ctx.lineWidth=2;ctx.strokeRect(x0,CELL.top,w,CELL.back-CELL.top);
+  ctx.fillStyle='#4a4f57';for(let x=x0+30;x<x1-30;x+=60)ctx.fillRect(x,CELL.top-4,10,8);
+  ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0,CELL.junc);ctx.lineTo(x1,CELL.junc);ctx.stroke();ctx.setLineDash([]);
+  txt('سیلیکۆنی N',x0+14,(CELL.glass+CELL.junc)/2,14,'#fff','left');
+  txt('سیلیکۆنی P',x0+14,(CELL.junc+CELL.bot)/2,14,'#fff','left');
+  txt('شووشە',x0-10,(CELL.top+CELL.glass)/2,13,C.muted,'right',600);
+  txt('کانزا',x0-10,(CELL.bot+CELL.back)/2,13,C.muted,'right',600);
+  txt('ناوەوەی تاقەیەکی شەمسی',365,CELL.back+24,15,C.fg);
+  // photons
+  for(const p of photons){const x=SUN.x+(p.tx-SUN.x)*p.p,y=SUN.y+(CELL.top-SUN.y)*p.p,ux=(p.tx-SUN.x)/p.dist,uy=(CELL.top-SUN.y)/p.dist;
+    ctx.beginPath();for(let k=0;k<=8;k++){const b=k*2.4,wv=Math.sin(k*1.4+p.p*30)*3;const X=x-ux*b-uy*wv,Y=y-uy*b+ux*wv;k?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
+    ctx.strokeStyle=C.solar;ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fillStyle='#ffe066';ctx.fill();}
+  // holes (+) and electrons (−)
+  for(const h of holes){ctx.globalAlpha=Math.max(0,h.a);ctx.beginPath();ctx.arc(h.x,h.y,6,0,7);ctx.strokeStyle='#ffb0a4';ctx.lineWidth=2;ctx.stroke();txt('+',h.x,h.y+1,13,'#ffb0a4');}
+  ctx.globalAlpha=1;
+  for(const e of electrons){ctx.globalAlpha=Math.max(0,e.a);ctx.beginPath();ctx.arc(e.x,e.y,6.5,0,7);ctx.fillStyle='#5fb3ff';ctx.fill();ctx.strokeStyle='#1d3f73';ctx.lineWidth=1.2;ctx.stroke();txt('−',e.x,e.y,13,'#0b2346');}
+  ctx.globalAlpha=1;
+  // bulb
+  const bx=BULB.x,by=BULB.y,r=30+70*glow;
+  if(glow>.02){const g=ctx.createRadialGradient(bx,by-6,10,bx,by-6,r);g.addColorStop(0,'rgba(255,214,90,'+(.8*glow)+')');g.addColorStop(1,'rgba(255,214,90,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(bx,by-6,r,0,7);ctx.fill();}
+  ctx.beginPath();ctx.arc(bx,by-6,24,0,7);ctx.fillStyle=glow>.05?'rgb(255,'+Math.round(240-30*glow)+','+Math.round(170-110*glow)+')':C.card;ctx.fill();ctx.strokeStyle=C.stroke;ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(bx-8,by+4);ctx.lineTo(bx-4,by-12);ctx.lineTo(bx,by-2);ctx.lineTo(bx+4,by-12);ctx.lineTo(bx+8,by+4);ctx.strokeStyle=glow>.05?'#d97400':C.muted;ctx.lineWidth=1.8;ctx.stroke();
+  ctx.fillStyle='#8d939c';ctx.fillRect(bx-11,by+17,22,14);ctx.strokeStyle=C.stroke;ctx.lineWidth=1.5;ctx.strokeRect(bx-11,by+17,22,14);
+  txt('گڵۆپ',bx+42,by-4,16,C.fg,'left');
+  // power meter on the top wire
+  txt('هێزی کارەبا',744,62,13.5,C.muted,'center',600);
+  ctx.fillStyle=C.line;ctx.fillRect(699,76,90,10);ctx.fillStyle=C.solar;ctx.fillRect(699,76,90*glow,10);ctx.strokeStyle=C.stroke;ctx.lineWidth=1;ctx.strokeRect(699,76,90,10);
+  txt('ڕۆیشتنی ئەلیکترۆن = کارەبا',650,378,15,C.fg);
+}
+function fit(){const w=cv.clientWidth||W,dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(w*dpr));cv.height=Math.max(1,Math.round(w*H/W*dpr));S=cv.width/W;draw();}
+// start mid-flow so the first frame already shows electrons moving
+for(let i=0;i<360;i++)step(1/60);
+fit();
+if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);else addEventListener('resize',fit);
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();draw();});}catch(e){}
+new MutationObserver(()=>{colors();draw();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(window.IntersectionObserver)new IntersectionObserver(es=>{visible=es[0].isIntersecting;}).observe(cv);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+function loop(ts){const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(playing&&visible){step(dt);draw();}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+const sl=document.getElementById('pvSun');sl.addEventListener('input',()=>{intensity=sl.value/100;draw();});
+const sky=document.getElementById('pvSky');sky.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cloudy=b.dataset.v==='cloudy';sky.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));draw();});
+const pb=document.getElementById('pvPlay');const sync=()=>{pb.textContent=playing?'❚❚ وەستان':'▶ لێدان';};
+pb.addEventListener('click',()=>{playing=!playing;sync();});sync();
 })();
 </script>
 
