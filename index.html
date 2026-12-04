@@ -463,7 +463,7 @@ body.present .credit{display:none}
     </div>
     <div class="stat card">
       <div class="head"><span class="lbl">پاتری</span><span class="tag" style="background:#c9f0d9">١٠ kWh</span></div>
-      <div class="big" id="sBatt">٠<small>٪</small></div>
+      <div class="big" id="sBatt"><span dir="ltr">٠<small>%</small></span></div>
       <div class="bar"><span id="sBattBar" style="background:var(--batt)"></span></div>
       <div class="mut" id="sBattState">—</div>
     </div>
@@ -635,6 +635,8 @@ body.present .credit{display:none}
 // ---------- helpers ----------
 const KD='٠١٢٣٤٥٦٧٨٩';
 const ku=(s)=>String(s).replace(/[0-9]/g,d=>KD[d]).replace(/\./g,'٫');
+// percent with a Latin % kept on the number's right: the Arabic ٪ sign reads like an extra zero at small sizes
+const pct=n=>'⁦'+ku(n)+'%⁩';
 const f1=(n)=>ku(n.toFixed(1));
 const K=28, C=Math.cos(Math.PI/6)*K, S=Math.sin(Math.PI/6)*K;
 const P=(x,y,z=0)=>[(x-y)*C,(x+y)*S-z*K];
@@ -932,7 +934,7 @@ function render(){
   $('battLvl').setAttribute('points',pts([[12.9,3.15,T+.15],[12.9,4.1,T+.15],[12.9,4.1,zt],[12.9,3.15,zt]]));
   $('battLvl').setAttribute('fill',soc<.25?'var(--load)':'var(--batt)');
   $('battLvl').setAttribute('class',r.charge>.05?'chg':'');
-  setLabel('tBatt','پاتری · '+ku(Math.round(soc*100))+'٪ '+(r.charge>.05?'▲':r.dis>.05?'▼':''),soc<.25?'bad':'');
+  setLabel('tBatt','پاتری · '+pct(Math.round(soc*100))+' '+(r.charge>.05?'▲':r.dis>.05?'▼':''),soc<.25?'bad':'');
   // house windows
   const powered=r.unmet<r.L*.4;
   svg.querySelectorAll('.win').forEach(w=>{w.classList.toggle('dark',!powered);w.classList.toggle('lit',powered&&dark>.15);});
@@ -958,7 +960,7 @@ function render(){
   $('sSolBar').style.width=(r.sol/SOL_CAP*100).toFixed(1)+'%';
   $('sSolDay').textContent='ئەمڕۆ: '+f1(st.day.solProd)+' kWh';
   $('sLoad').innerHTML=f1(r.L)+'<small>kW</small>';
-  $('sBatt').innerHTML=ku(Math.round(soc*100))+'<small>٪</small>';
+  $('sBatt').innerHTML='<span dir="ltr">'+ku(Math.round(soc*100))+'<small>%</small></span>';
   $('sBattBar').style.width=(soc*100).toFixed(1)+'%';
   $('sBattBar').style.background=soc<.25?'var(--load)':'var(--batt)';
   $('sBattState').textContent=r.charge>.05?'بارگاوی دەبێت · '+f1(r.charge)+' kW':r.dis>.05?'خاڵی دەبێتەوە · '+f1(r.dis)+' kW':'وەستاوە';
@@ -1029,13 +1031,13 @@ const steps=[
  {title:'کارەبای حکومی',t:9,grid:'on',focus:GRID,play:true,
   text:'ئەم کارەبایە لە وێستگەکانی بەرهەمهێنانەوە دێت کە گاز یان نەوت دەسووتێنن. بۆ هەر کیلۆوات‌کاتژمێرێک نزیکەی ٠٫٧ کگم گازی CO₂ دەچێتە ناو هەواوە. لە کوردستان زۆرجار بە خشتە دێت و دەبڕێت.'},
  {title:'بڕانی کارەبا و مۆلیدە',t:20.5,grid:'off',batt:2,focus:GEN,play:true,
-  text:'کاتێک کارەبای حکومی دەبڕێت، سەرەتا پاتری ماڵەکە بەڕێوە دەبات. کاتێک پاتری دەگاتە ٥٠٪، مۆلیدە دەکەوێتە کار و تا کارەبای حکومی دێتەوە کار دەکات. مۆلیدە دیزڵ دەسووتێنێت: دووکەڵ، بۆنی خراپ، دەنگە دەنگ، و نزیکەی ١ کگم CO₂ بۆ هەر kWh. ئەمە پیسترین سەرچاوەکەیە.'},
+  text:'کاتێک کارەبای حکومی دەبڕێت، سەرەتا پاتری ماڵەکە بەڕێوە دەبات. کاتێک پاتری دەگاتە ⁦٥٠%⁩، مۆلیدە دەکەوێتە کار و تا کارەبای حکومی دێتەوە کار دەکات. مۆلیدە دیزڵ دەسووتێنێت: دووکەڵ، بۆنی خراپ، دەنگە دەنگ، و نزیکەی ١ کگم CO₂ بۆ هەر kWh. ئەمە پیسترین سەرچاوەکەیە.'},
  {title:'شەو: پاتری کار دەکات',t:21,grid:'off',gen:'off',batt:9,focus:SOLAR,play:true,
   text:'شەوان پانێڵەکان کارەبا دروست ناکەن. بەڵام ئەو کارەبایەی بە ڕۆژ لە پاتریدا هەڵگیرا، ئێستا ماڵەکە ڕووناک دەکاتەوە. نە مۆلیدە پێویستە و نە دووکەڵ دروست دەبێت.'},
  {title:'ڕۆژی هەوراوی',t:12.5,grid:'off',cloudy:true,focus:SOLAR,play:true,
-  text:'هەور ڕێگری لە تیشکی خۆر دەکات، بۆیە بەرهەمی پانێڵەکان زۆر کەم دەبێتەوە (لێرەدا بۆ نزیکەی ٣٥٪). لەبەر ئەوە ماڵەکان هێشتا پێویستیان بە سەرچاوەیەکی یەدەگ هەیە.'},
+  text:'هەور ڕێگری لە تیشکی خۆر دەکات، بۆیە بەرهەمی پانێڵەکان زۆر کەم دەبێتەوە (لێرەدا بۆ نزیکەی ⁦٣٥%⁩). لەبەر ئەوە ماڵەکان هێشتا پێویستیان بە سەرچاوەیەکی یەدەگ هەیە.'},
  {title:'سویچ و ڕیزبەندی سەرچاوەکان',t:17,focus:HOUSE,play:true,
-  text:'سندوقە خۆڵەمێشییەکەی ناوەڕاست سویچی ئۆتۆماتیکە. یەکەم جار سۆلار بەکاردەهێنێت، پاشان کارەبای حکومی. کاتێک کارەبای حکومی دەبڕێت، پاتری کار دەکات. کاتێک پاتری دەگاتە ٥٠٪، مۆلیدە دەکەوێتە کار و کاتێک کارەبا دێتەوە دەکوژێتەوە. هەرچەند سۆلار زیاتر بێت، مۆلیدە کەمتر کار دەکات.'},
+  text:'سندوقە خۆڵەمێشییەکەی ناوەڕاست سویچی ئۆتۆماتیکە. یەکەم جار سۆلار بەکاردەهێنێت، پاشان کارەبای حکومی. کاتێک کارەبای حکومی دەبڕێت، پاتری کار دەکات. کاتێک پاتری دەگاتە ⁦٥٠%⁩، مۆلیدە دەکەوێتە کار و کاتێک کارەبا دێتەوە دەکوژێتەوە. هەرچەند سۆلار زیاتر بێت، مۆلیدە کەمتر کار دەکات.'},
  {title:'ئەنجام: بۆچی سۆلار باشترە بۆ ژینگە؟',t:17,play:true,
   text:'سۆلار هیچ گازێکی گەرمکەری زەوی دروست ناکات، هەوای شار پاک دەکاتەوە و دەنگە دەنگی مۆلیدە نامێنێت. کوردستان ساڵانە زیاتر لە ٣٠٠٠ کاتژمێر خۆری هەیە. کارتەکانی تەنیشت وێنەکە پیشان دەدەن چەند پارە پاشەکەوت دەکرێت و ئەمڕۆ چەند گاز ڕێگری لێکرا.'}
 ];
@@ -1115,7 +1117,7 @@ const iqd=n=>n<1000?ku(Math.round(n)):fmtIQD(n);
 function stack(o){const t=Math.max(.01,o.sol+o.bat+o.grd+o.gen);
   return '<span class="stk">'+[['sol','var(--solar)'],['bat','var(--batt)'],['grd','var(--grid)'],['gen','var(--gen)']].map(([k,c])=>`<i style="width:${(o[k]/t*100).toFixed(1)}%;background:${c}"></i>`).join('')+'</span>';}
 function sumTiles(a){
-  $('calSum').innerHTML=[['کۆی بەکارهێنان',kwhTxt(a.load)],['لە سۆلار و پاتری',ku(Math.round(a.share*100))+'٪'],['مۆلیدە',kwhTxt(a.gen)],['تێچوو',iqd(a.cost)+' دینار'],['CO₂',ku(Math.round(a.co2))+' کگم']]
+  $('calSum').innerHTML=[['کۆی بەکارهێنان',kwhTxt(a.load)],['لە سۆلار و پاتری',pct(Math.round(a.share*100))],['مۆلیدە',kwhTxt(a.gen)],['تێچوو',iqd(a.cost)+' دینار'],['CO₂',ku(Math.round(a.co2))+' کگم']]
     .map(([k,v])=>`<div class="ct"><span class="lbl">${k}</span><b>${v}</b></div>`).join('');}
 function dayDetail(o){const a=agg([o]);
   return `<b>${ku(o.date[1])}ی ${MONTHS[o.date[0]]}</b> · ${o.cloudy?'هەوراوی':'ساماڵ'} · کارەبای حکومی ${ku(Math.round(o.gridH))} کاتژمێر هات · کۆی بەکارهێنان ${f1(o.load)} kWh`+
