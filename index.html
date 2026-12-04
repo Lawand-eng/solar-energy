@@ -108,6 +108,8 @@ input[type=range]{width:100%;accent-color:var(--gen)}
 .wire .flow{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:3 13;opacity:0;animation:flow 1s linear infinite}
 .wire.on .flow{opacity:1}
 .wire.on .core{stroke:#fff6d8}
+/* grid power flowing back along the solar cable to charge the battery */
+.wire.rev .flow{stroke:var(--grid);animation-direction:reverse}
 @keyframes flow{to{stroke-dashoffset:-16}}
 .hv{fill:none;stroke:var(--stroke);stroke-width:1.1;transition:stroke .3s}
 .hv.live{stroke:var(--grid);stroke-width:1.6}
@@ -840,18 +842,18 @@ function compute(t,dt){
   const sol=noSolar?0:SOL_CAP*sunAt(t)*(st.cloudy?.35:1);
   const g=gridOn(t);
   let rem=L; const sUse=Math.min(sol,rem); rem-=sUse; const surplus=sol-sUse;
-  let charge=0,dis=0,grd=0,gen=0;
+  let charge=0,dis=0,grd=0,gen=0,gch=0;
   const room=noSolar?0:BATT_CAP-st.batt;
   if(surplus>0) charge=Math.min(surplus,BATT_P,room/Math.max(dt,1e-3));
   if(rem>0&&g){grd=rem;rem=0;}
-  if(g&&st.batt<BATT_CAP*.9&&charge<1){const ex=Math.min(1-charge,room/Math.max(dt,1e-3));grd+=ex;charge+=ex;}
+  if(g&&st.batt<BATT_CAP*.9&&charge<1){const ex=Math.min(1-charge,room/Math.max(dt,1e-3));grd+=ex;charge+=ex;gch=ex;}
   // grid cut: battery first down to 50%, then the generator runs until the grid returns;
   // the last 50%–20% of the battery is a reserve for when the generator is off
   const DT=Math.max(dt,1e-3), genAuto=st.genMode==='auto', floor=genAuto?GEN_START:MIN_SOC;
   if(rem>0&&!noSolar){dis=Math.min(rem,BATT_P,Math.max(0,st.batt-BATT_CAP*floor)/DT);rem-=dis;}
   if(rem>0&&genAuto){gen=Math.min(rem,GEN_CAP);rem-=gen;}
   if(rem>0&&!noSolar){const d2=Math.min(rem,BATT_P-dis,Math.max(0,st.batt-dis*DT-BATT_CAP*MIN_SOC)/DT);dis+=Math.max(0,d2);rem-=Math.max(0,d2);}
-  return {L,sol,sUse,charge,dis,grd,gen,unmet:Math.max(0,rem),g,gridLoad:Math.min(grd,L-sUse)};
+  return {L,sol,sUse,charge,dis,grd,gen,gch,unmet:Math.max(0,rem),g,gridLoad:Math.min(grd,L-sUse)};
 }
 function integrate(dt){
   const r=compute(st.t,dt);
@@ -941,7 +943,7 @@ function render(){
   // pylon wires
   svg.querySelectorAll('.hv').forEach(h=>h.classList.toggle('live',r.g));
   // flows
-  setWire('wGrid',r.grd); setWire('wSol',r.sUse+r.dis); setWire('wGen',r.gen); setWire('wHouse',r.L-r.unmet);
+  setWire('wGrid',r.grd); const toHub=r.sUse+r.dis,gridToBatt=r.gch>.03&&toHub<=.03; setWire('wSol',gridToBatt?r.gch:toHub); $('wSol').classList.toggle('rev',gridToBatt); setWire('wGen',r.gen); setWire('wHouse',r.L-r.unmet);
   $('wSol').style.setProperty('--c',r.dis>r.sUse?'var(--batt)':'var(--solar)');
   $('gen').classList.toggle('on',r.gen>.02);
   // battery gauge on box face
@@ -964,6 +966,7 @@ function render(){
   let h='';
   h+=r.g?pill('p-info','کارەبای حکومی هاتووە'):pill('p-warn','کارەبای حکومی بڕاوە');
   if(r.sUse>.05) h+=pill('p-ok','سۆلار '+f1(r.sUse)+' kW دەدات بە ماڵ');
+  if(r.gch>.05) h+=pill('p-info','کارەبای حکومی پاتری بارگاوی دەکات '+f1(r.gch)+' kW');
   if(r.dis>.05) h+=pill('p-ok','پاتری بەکاردێت');
   if(r.gen>.02) h+=pill('p-warn','مۆلیدە کار دەکات');
   if(r.unmet>.05) h+=pill('p-bad','کارەبا بەشی ماڵ ناکات');
