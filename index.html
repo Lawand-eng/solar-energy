@@ -216,7 +216,17 @@ td:first-child{font-weight:600}
 /* dashboard: diorama with charts beside it (no scrolling down) */
 .wrap{max-width:1560px}
 .dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);gap:16px;align-items:start}
-.side{display:flex;flex-direction:column;gap:12px;min-width:0;position:sticky;top:16px}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0;position:sticky;top:76px}
+/* sticky contents bar */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid var(--line);border-radius:12px;scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;font-weight:700;font-size:13.5px;color:var(--fg);text-decoration:none;padding:5px 12px;border-radius:999px;border:1.5px solid transparent;white-space:nowrap}
+.toc a:hover{border-color:var(--line)}
+.toc a[aria-current="true"]{background:var(--chip);color:#25241f;border-color:var(--stroke)}
+.toc a:focus-visible{outline:2px solid var(--grid);outline-offset:2px}
+#guide,#sim,#calendar,#solar-cell,#to-home,#compare,#pros-cons,#sources{scroll-margin-top:72px}
+body.present .toc{display:none}
 .side .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .side .stat{padding:10px 12px;gap:4px}
 .side .big{font-size:24px}
@@ -308,7 +318,18 @@ body.present .gfs{background:var(--chip);color:#25241f}
     </div>
   </header>
 
-  <section class="guide card" aria-live="polite">
+  <nav class="toc" id="toc" aria-label="ناوەڕۆکی پەڕەکە">
+    <a href="#guide">شەرح</a>
+    <a href="#sim">ماڵەکە</a>
+    <a href="#calendar">ڕۆژمێر</a>
+    <a href="#solar-cell">تاقەی شەمسی</a>
+    <a href="#to-home">لە تاقەوە بۆ ماڵ</a>
+    <a href="#compare">بەراورد</a>
+    <a href="#pros-cons">سوود و کەموکوڕی</a>
+    <a href="#sources">سەرچاوەکان</a>
+  </nav>
+
+  <section class="guide card" id="guide" aria-live="polite">
     <div class="gbody">
       <div class="row"><span class="gnum" id="gNum">١ / ٩</span><span class="lbl">شەرحی هەنگاو بە هەنگاو</span></div>
       <h3 class="gtitle" id="gTitle"></h3>
@@ -322,7 +343,7 @@ body.present .gfs{background:var(--chip);color:#25241f}
     </div>
   </section>
 
-  <div class="dash">
+  <div class="dash" id="sim">
   <section class="stage" aria-label="نەخشەی سیستەمی وزە">
     <svg id="scene" viewBox="-390 -235 780 650" role="img" aria-label="سۆلار، مۆلیدە، کارەبای حکومی و ماڵ"></svg>
 
@@ -424,7 +445,7 @@ body.present .gfs{background:var(--chip);color:#25241f}
   </aside>
   </div>
 
-  <section class="cal card" aria-labelledby="calTitle">
+  <section class="cal card" id="calendar" aria-labelledby="calTitle">
     <div class="calhead">
       <div>
         <h2 id="calTitle">ڕۆژمێری بەکارهێنان</h2>
@@ -452,7 +473,7 @@ body.present .gfs{background:var(--chip);color:#25241f}
   </section>
 
   <section class="lesson">
-    <article class="sec card wide pv">
+    <article class="sec card wide pv" id="solar-cell">
       <h2>تاقەی شەمسی چۆن کارەبا دروست دەکات؟</h2>
       <div class="pvwrap"><canvas id="pvCanvas" role="img" aria-label="تیشکی خۆر (فۆتۆن) لە تاقەی شەمسی دەدات، ئەلیکترۆن ئازاد دەبێت و بە وایەردا دەڕوات و گڵۆپەکە داگیرسێنێت"></canvas></div>
       <div class="pvctl">
@@ -472,7 +493,7 @@ body.present .gfs{background:var(--chip);color:#25241f}
       </ol>
     </article>
 
-    <article class="sec card wide">
+    <article class="sec card wide" id="to-home">
       <div class="sechead"><h2>لە تاقەوە بۆ ماڵ</h2><button class="btn" id="flowPlay" type="button">❚❚ وەستان</button></div>
       <div class="pflowwrap">
         <svg class="pflow" id="pflow" viewBox="0 0 900 200" role="img" aria-label="تاقەی شەمسی کارەبای DC دەدات، ئینڤێرتەر دەیکات بە AC و دەچێتە ماڵ، زیادەکەشی دەچێتە پاتری">
@@ -509,7 +530,7 @@ body.present .gfs{background:var(--chip);color:#25241f}
       </div>
     </article>
 
-    <article class="sec card wide">
+    <article class="sec card wide" id="compare">
       <h2>بەراوردی سێ سەرچاوەکە</h2>
       <div class="tbl">
         <table>
@@ -524,7 +545,7 @@ body.present .gfs{background:var(--chip);color:#25241f}
       <p class="note">ژمارەکان نزیکەیین و بۆ بەراوردکردنن. ڕێژەی CO₂ بەپێی جۆری وێستگە و تەمەنی مۆلیدە دەگۆڕێت.</p>
     </article>
 
-    <article class="sec card">
+    <article class="sec card" id="pros-cons">
       <h2>سوودەکان</h2>
       <div class="tiles good">
         <div class="tile"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 23h14a5 5 0 0 0 0-10 7 7 0 0 0-13-1 5.5 5.5 0 0 0-1 11z"/><path d="M5 28 27 4"/></svg><b>بێ دووکەڵ</b><span>CO₂ دەرناکات</span></div>
@@ -1221,5 +1242,19 @@ if(fsvg&&fb){fb.addEventListener('click',()=>{const p=fsvg.classList.toggle('pau
 })();
 </script>
 
+<script>
+// ---------- contents bar: smooth jump + highlight the section in view ----------
+(function(){
+const toc=document.getElementById('toc');if(!toc)return;
+const links=[...toc.querySelectorAll('a')],targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+toc.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const t=document.getElementById(a.getAttribute('href').slice(1));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});setActive(links.indexOf(a));});
+let cur=-1;
+function setActive(i){if(i===cur||i<0)return;cur=i;links.forEach((a,k)=>a.setAttribute('aria-current',k===i?'true':'false'));
+  const a=links[i],r=a.getBoundingClientRect(),tr=toc.getBoundingClientRect();if(r.left<tr.left||r.right>tr.right)toc.scrollBy({left:r.left-tr.left-(tr.width-r.width)/2,behavior:'auto'});}
+function update(){const y=90;let best=0;targets.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top-y<=0)best=i;});setActive(best);}
+addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
+})();
+</script>
 </body>
 </html>
