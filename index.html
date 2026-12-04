@@ -204,13 +204,13 @@ td:first-child{font-weight:600}
 .gdots{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .gdots button{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--stroke);background:var(--card);padding:0;cursor:pointer}
 .gdots button[aria-current="step"]{background:var(--gen)}
-.gnav{display:flex;flex-direction:column;gap:8px}
+.gnav{display:flex;flex-direction:column;gap:8px;min-width:0}
 .gbtn{font-size:15px;padding:8px 18px;white-space:nowrap}
 .gmain{background:var(--gen);color:#fff}
 .gbtn:disabled{opacity:.4;cursor:default}
 #scene .focus{fill:none;stroke:var(--gen);stroke-width:3.5;stroke-dasharray:10 7;animation:march 1s linear infinite}
 @keyframes march{to{stroke-dashoffset:-17}}
-@media (max-width:640px){.guide{grid-template-columns:1fr}.gnav{flex-direction:row}.gbtn{flex:1}}
+@media (max-width:640px){.guide{grid-template-columns:minmax(0,1fr);padding:14px 16px}.gnav{flex-direction:row;flex-wrap:wrap}.gbtn{flex:1 1 40%;padding:10px 12px}.gfs{display:none}}
 @media (max-width:920px){.co2{grid-template-columns:1fr}.lesson{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* dashboard: diorama with charts beside it (no scrolling down) */
@@ -252,7 +252,7 @@ body.present .toc{display:none}
 /* usage calendar */
 .cal{padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .calhead{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:flex-end}
-.calhead h2{font-family:var(--f-display);font-size:20px;margin:0;line-height:1.4}
+.calhead h2{font-family:var(--f-display);font-size:20px;margin:0 0 6px;line-height:1.75}
 .calhead p{margin:0}
 .monthnav{display:flex;align-items:center;gap:8px;font-weight:700}
 .monthnav span{min-width:150px;text-align:center}
@@ -307,6 +307,25 @@ body.present .gfs{background:var(--chip);color:#25241f}
 }
 @media (max-width:920px){.side .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.side .stats{grid-template-columns:1fr}.cmp .r{grid-template-columns:72px 1fr 84px}}
+/* ---------- phone: readable text ---------- */
+.lblin{transform-box:fill-box;transform-origin:center}
+@media (max-width:600px){
+  body{font-size:16px;line-height:1.75}
+  .lblin{transform:scale(1.75)}
+  .tag{font-size:13px}
+  .lbl,.sub,.eyebrow{font-size:13.5px}
+  .mut,.plead,.calhead p,.note,.tile span{font-size:14.5px;line-height:1.8}
+  .gtitle{font-size:21px}
+  .gtext{font-size:17px;line-height:1.95}
+  .sec h2,.calhead h2{font-size:21px}
+  .cmp .r{font-size:14px}
+  .tile b{font-size:16px}
+  .pflow{min-width:0}
+  .pflow text{font-size:26px}
+  .pflow .sub{font-size:21px}
+  table{font-size:14px}
+  .toc a{font-size:14.5px;padding:6px 13px}
+}
 </style>
 
 <main class="wrap" dir="rtl" lang="ckb">
@@ -612,7 +631,7 @@ function wire(id,arr,color){
   const p=arr.map(a=>P(a[0],a[1],0).map(n=>n.toFixed(1)).join(',')).join(' ');
   return `<g id="${id}" class="wire" style="--c:${color}"><polyline class="under" points="${p}"/><polyline class="core" points="${p}"/><polyline class="flow" points="${p}"/></g>`;
 }
-function label(id,x,y,z){const p=P(x,y,z);return `<g id="${id}" class="lbl" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><rect class="lblbg" rx="9" height="20" y="-10"/><text class="lbltxt" text-anchor="middle" dominant-baseline="central" direction="rtl"></text></g>`;}
+function label(id,x,y,z){const p=P(x,y,z);return `<g id="${id}" class="lbl" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><g class="lblin"><rect class="lblbg" rx="9" height="20" y="-10"/><text class="lbltxt" text-anchor="middle" dominant-baseline="central" direction="rtl"></text></g></g>`;}
 
 // ---------- build scene ----------
 let s='';
