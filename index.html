@@ -149,13 +149,13 @@ input[type=range]{width:100%;accent-color:var(--gen)}
 .pvsteps li::before{content:counter(s,arabic-indic);flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--chip);color:#25241f;border:1.5px solid var(--stroke);font-weight:700;font-size:13px}
 .pvsteps i{flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--stroke)}
 .pvsteps b{font-family:var(--f-display)}
-.flowwrap{overflow-x:auto}
-.flow{display:block;width:100%;min-width:560px;height:auto}
-.flow text{font-family:var(--f-body);font-size:16px;font-weight:700;fill:var(--fg)}
-.flow .sub{font-size:13px;font-weight:600;fill:var(--muted)}
-.flow .dc{stroke:var(--solar);stroke-width:6;stroke-linecap:round;stroke-dasharray:6 10;fill:none;animation:flowdash .8s linear infinite}
-.flow .acp{stroke:var(--grid);stroke-width:4;fill:none;animation:acmove 1s linear infinite}
-.flow .br{stroke:var(--batt);stroke-width:5;stroke-linecap:round;stroke-dasharray:4 8;animation:flowdash .8s linear infinite}
+.pflowwrap{overflow-x:auto}
+.pflow{display:block;width:100%;min-width:560px;height:auto}
+.pflow text{font-family:var(--f-body);font-size:16px;font-weight:700;fill:var(--fg)}
+.pflow .sub{font-size:13px;font-weight:600;fill:var(--muted)}
+.pflow .dc{stroke:var(--solar);stroke-width:6;stroke-linecap:round;stroke-dasharray:6 10;fill:none;animation:flowdash .8s linear infinite}
+.pflow .acp{stroke:var(--grid);stroke-width:4;fill:none;animation:acmove 1s linear infinite}
+.pflow .br{stroke:var(--batt);stroke-width:5;stroke-linecap:round;stroke-dasharray:4 8;animation:flowdash .8s linear infinite}
 @keyframes flowdash{to{stroke-dashoffset:-16}}
 @keyframes acmove{to{transform:translateX(-60px)}}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -166,7 +166,7 @@ input[type=range]{width:100%;accent-color:var(--gen)}
 .tile b{color:var(--fg);font-family:var(--f-display);font-size:15px;line-height:1.4}
 .tile span{color:var(--muted);font-size:12.5px}
 @media (max-width:760px){.pvsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (prefers-reduced-motion: reduce){.flow .dc,.flow .acp,.flow .br{animation:none}}
+@media (prefers-reduced-motion: reduce){.pflow .dc,.pflow .acp,.pflow .br{animation:none}}
 .sec{padding:16px 18px;min-width:0}
 .sec.wide{grid-column:1/-1}
 .sec h2{font-family:var(--f-display);font-size:18px;margin:0 0 8px;line-height:1.4}
@@ -466,8 +466,8 @@ body.present .gfs{background:var(--chip);color:#25241f}
 
     <article class="sec card wide">
       <h2>لە تاقەوە بۆ ماڵ</h2>
-      <div class="flowwrap">
-        <svg class="flow" viewBox="0 0 900 200" role="img" aria-label="تاقەی شەمسی کارەبای DC دەدات، ئینڤێرتەر دەیکات بە AC و دەچێتە ماڵ، زیادەکەشی دەچێتە پاتری">
+      <div class="pflowwrap">
+        <svg class="pflow" viewBox="0 0 900 200" role="img" aria-label="تاقەی شەمسی کارەبای DC دەدات، ئینڤێرتەر دەیکات بە AC و دەچێتە ماڵ، زیادەکەشی دەچێتە پاتری">
           <defs><clipPath id="acClip"><rect x="170" y="36" width="250" height="68"/></clipPath></defs>
           <g transform="translate(745,28)">
             <polygon points="12,0 128,0 140,66 0,66" fill="#3a62d6" stroke="var(--stroke)" stroke-width="2" stroke-linejoin="round"/>
@@ -1152,7 +1152,7 @@ function draw(){
   ctx.beginPath();ctx.arc(SUN.x,SUN.y,38,0,7);ctx.fillStyle=sg;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=C.stroke;ctx.stroke();
   if(cloudy)cloud(SUN.x+22,SUN.y+22);
   txt('خۆر',SUN.x,SUN.y+88,17,C.fg);
-  txt('فۆتۆن (تیشک)',200,172,14,C.muted,'center',600);
+  txt('فۆتۆن (تیشک)',185,205,14,C.muted,'center',600);
   // wire (under everything on the cell side)
   ctx.lineJoin='round';ctx.lineCap='round';
   ctx.beginPath();WIRE.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
