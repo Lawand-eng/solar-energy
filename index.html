@@ -166,7 +166,15 @@ input[type=range]{width:100%;accent-color:var(--gen)}
 .tile b{color:var(--fg);font-family:var(--f-display);font-size:15px;line-height:1.4}
 .tile span{color:var(--muted);font-size:12.5px}
 @media (max-width:760px){.pvsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (prefers-reduced-motion: reduce){.pflow .dc,.pflow .acp,.pflow .br{animation:none}}
+.pflow.paused .dc,.pflow.paused .acp,.pflow.paused .br,.pflow.paused .spark{animation-play-state:paused}
+.pflow .spark{fill:#ffe066;stroke:var(--stroke);stroke-width:1;animation:sparkmove 1.6s linear infinite}
+.pflow .spark.s2{animation-delay:-.53s}.pflow .spark.s3{animation-delay:-1.06s}
+@keyframes sparkmove{from{transform:translateX(0)}to{transform:translateX(-190px)}}
+.pflow .glowwin{animation:winglow 1.6s ease-in-out infinite}
+.pflow.paused .glowwin{animation-play-state:paused}
+@keyframes winglow{50%{fill:#fff2a8}}
+.sechead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.sechead h2{margin:0}
 .sec{padding:16px 18px;min-width:0}
 .sec.wide{grid-column:1/-1}
 .sec h2{font-family:var(--f-display);font-size:18px;margin:0 0 8px;line-height:1.4}
@@ -465,9 +473,9 @@ body.present .gfs{background:var(--chip);color:#25241f}
     </article>
 
     <article class="sec card wide">
-      <h2>لە تاقەوە بۆ ماڵ</h2>
+      <div class="sechead"><h2>لە تاقەوە بۆ ماڵ</h2><button class="btn" id="flowPlay" type="button">❚❚ وەستان</button></div>
       <div class="pflowwrap">
-        <svg class="pflow" viewBox="0 0 900 200" role="img" aria-label="تاقەی شەمسی کارەبای DC دەدات، ئینڤێرتەر دەیکات بە AC و دەچێتە ماڵ، زیادەکەشی دەچێتە پاتری">
+        <svg class="pflow" id="pflow" viewBox="0 0 900 200" role="img" aria-label="تاقەی شەمسی کارەبای DC دەدات، ئینڤێرتەر دەیکات بە AC و دەچێتە ماڵ، زیادەکەشی دەچێتە پاتری">
           <defs><clipPath id="acClip"><rect x="170" y="36" width="250" height="68"/></clipPath></defs>
           <g transform="translate(745,28)">
             <polygon points="12,0 128,0 140,66 0,66" fill="#3a62d6" stroke="var(--stroke)" stroke-width="2" stroke-linejoin="round"/>
@@ -476,6 +484,7 @@ body.present .gfs{background:var(--chip);color:#25241f}
           </g>
           <text x="815" y="140" text-anchor="middle" direction="rtl">تاقەی شەمسی</text>
           <line class="dc" x1="735" y1="70" x2="540" y2="70"/>
+          <circle class="spark" cx="730" cy="70" r="6"/><circle class="spark s2" cx="730" cy="70" r="6"/><circle class="spark s3" cx="730" cy="70" r="6"/>
           <text class="sub" x="637" y="46" text-anchor="middle">DC · ڕاستەوخۆ</text>
           <rect x="425" y="38" width="110" height="64" rx="10" fill="var(--card)" stroke="var(--stroke)" stroke-width="2"/>
           <line x1="432" y1="96" x2="528" y2="44" stroke="var(--line)" stroke-width="1.5"/>
@@ -487,7 +496,7 @@ body.present .gfs{background:var(--chip);color:#25241f}
           <g transform="translate(60,30)">
             <path d="M10 40 L55 6 L100 40" fill="none" stroke="var(--stroke)" stroke-width="3" stroke-linejoin="round"/>
             <rect x="20" y="38" width="70" height="48" fill="#f7f4ec" stroke="var(--stroke)" stroke-width="2"/>
-            <rect x="32" y="50" width="16" height="14" fill="#ffd65a" stroke="var(--stroke)"/>
+            <rect class="glowwin" x="32" y="50" width="16" height="14" fill="#ffd65a" stroke="var(--stroke)"/>
             <rect x="58" y="58" width="16" height="28" fill="#9c6c3d" stroke="var(--stroke)"/>
           </g>
           <text x="115" y="140" text-anchor="middle" direction="rtl">ماڵ</text>
@@ -1119,7 +1128,7 @@ const BULB={x:840,y:228},BULB_D=segs[2].s+(BULB.y-104);
 function at(d){for(const g of segs){if(d<=g.s+g.l){const k=(d-g.s)/g.l;return[g.a[0]+(g.b[0]-g.a[0])*k,g.a[1]+(g.b[1]-g.a[1])*k];}}return WIRE[WIRE.length-1];}
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let intensity=.8,cloudy=false,playing=!reduce,visible=true,last=0,acc=0,glow=0,rate=0,rot=0;
+let intensity=.8,cloudy=false,playing=true,visible=true,last=0,acc=0,glow=0,rate=0,rot=0;
 const photons=[],electrons=[],holes=[];
 function spawn(){const tx=CELL.x0+18+Math.random()*(CELL.x1-CELL.x0-60);photons.push({tx,dist:Math.hypot(tx-SUN.x,CELL.top-SUN.y),p:0});}
 function hit(x){const y=CELL.junc+(Math.random()*36-18);electrons.push({x,y,ph:0,d:0,passed:false,a:1});holes.push({x:x+5,y,a:1});}
@@ -1207,6 +1216,8 @@ const sl=document.getElementById('pvSun');sl.addEventListener('input',()=>{inten
 const sky=document.getElementById('pvSky');sky.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cloudy=b.dataset.v==='cloudy';sky.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));draw();});
 const pb=document.getElementById('pvPlay');const sync=()=>{pb.textContent=playing?'❚❚ وەستان':'▶ لێدان';};
 pb.addEventListener('click',()=>{playing=!playing;sync();});sync();
+const fsvg=document.getElementById('pflow'),fb=document.getElementById('flowPlay');
+if(fsvg&&fb){fb.addEventListener('click',()=>{const p=fsvg.classList.toggle('paused');fb.textContent=p?'▶ لێدان':'❚❚ وەستان';});}
 })();
 </script>
 
