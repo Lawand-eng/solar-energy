@@ -315,6 +315,9 @@ body.present .gfs{background:var(--chip);color:#25241f}
 #scene .lbl{display:none}
 .lbllayer{position:absolute;inset:0;pointer-events:none}
 .hl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;direction:rtl;unicode-bidi:isolate;font-family:var(--f-body);font-weight:700;font-size:var(--lfs,12px);line-height:1.45;color:#25241f;background:var(--chip);border:1.5px solid var(--stroke);border-radius:999px;padding:1px 9px}
+.hl{display:flex;gap:6px;align-items:baseline}
+.hl .hv{font-weight:800}
+.hl .hn{font-weight:600;opacity:.8}
 .hl.off{background:#e3ddd0}
 .hl.bad{background:#ffc9c2}
 @media (max-width:600px){
@@ -353,7 +356,7 @@ body.present .credit{display:none}
 <main class="wrap" dir="rtl" lang="ckb">
   <header class="proj">
     <div>
-      <p class="eyebrow">وانەی ژینگە · شەرحکردن بۆ قوتابیان</p>
+      <p class="eyebrow">وانەی ژینگە، شەرحکردن بۆ قوتابیان</p>
       <h2 class="ptitle">وزەی خۆر: کارەبای پاک بۆ ماڵەکانی کوردستان</h2>
       <p class="plead">بە دوگمەی «دواتر» هەنگاو بە هەنگاو شەرحی بکە. هەر هەنگاوێک بەشێکی وێنەکە دیار دەکات و کات و کەشوهەوا خۆی دادەنێت. دەتوانیت دوگمەکانی ← و → ی کیبۆردیش بەکاربهێنیت.</p>
     </div>
@@ -390,7 +393,7 @@ body.present .credit{display:none}
 
     <div class="ov ov-status card">
       <h1>سیستەمی وزەی ماڵ</h1>
-      <p class="sub">سۆلار · مۆلیدە · کارەبای حکومی</p>
+      <p class="sub">سۆلار، مۆلیدە، کارەبای حکومی</p>
       <div class="clockrow"><div class="clock" id="clock">٠٩:٣٠</div><span class="period" id="period"></span></div>
       <div class="status" id="status"></div>
       <div class="next" id="next"></div>
@@ -445,7 +448,7 @@ body.present .credit{display:none}
     </div>
     <div class="msave"><span class="lbl">پاشەکەوت</span><span class="big" id="mSave" style="color:var(--batt)">—</span></div>
     <div class="mut" id="mPay">—</div>
-    <div class="note">کارەبای حکومی بە پلە: ٧٢ دینار بۆ یەکەم ٤٠٠ kWh، پاشان ١٠٨، ١٧٥، ٢٦٥ و ٣٥٠ · مۆلیدە نزیکەی ١٥ هەزار دینار بۆ هەر ئەمپێرێک لە مانگێکدا (≈ ٢٥٠ دینار بۆ kWh) · سیستەم و دامەزراندن ٩ ملیۆن دینار</div>
+    <div class="note">کارەبای حکومی بە پلە: ٧٢ دینار بۆ یەکەم ٤٠٠ kWh، پاشان ١٠٨، ١٧٥، ٢٦٥ و ٣٥٠، مۆلیدە نزیکەی ١٥ هەزار دینار بۆ هەر ئەمپێرێک لە مانگێکدا (≈ ٢٥٠ دینار بۆ kWh)، سیستەم و دامەزراندن ٩ ملیۆن دینار</div>
   </section>
 
   <section class="stats">
@@ -563,7 +566,7 @@ body.present .credit{display:none}
           <rect x="461" y="146" width="28" height="22" fill="var(--batt)"/>
           <rect x="505" y="150" width="5" height="14" fill="var(--stroke)"/>
         </svg>
-          <div class="pflbl" aria-hidden="true" dir="rtl"><span class="pft" style="left:90.56%;top:70.00%">تاقەی شەمسی</span><span class="pft sub" style="left:70.78%;top:23.00%">DC · ڕاستەوخۆ</span><span class="pft" style="left:53.33%;top:12.00%">ئینڤێرتەر</span><span class="pft sub" style="left:32.78%;top:15.00%">AC · گۆڕاو</span><span class="pft" style="left:12.78%;top:70.00%">ماڵ</span><span class="pft" style="left:62.22%;top:81.00%">پاتری</span></div>
+          <div class="pflbl" aria-hidden="true" dir="rtl"><span class="pft" style="left:90.56%;top:70.00%">تاقەی شەمسی</span><span class="pft sub" style="left:70.78%;top:23.00%">ڕاستەوخۆ (DC)</span><span class="pft" style="left:53.33%;top:12.00%">ئینڤێرتەر</span><span class="pft sub" style="left:32.78%;top:15.00%">گۆڕاو (AC)</span><span class="pft" style="left:12.78%;top:70.00%">ماڵ</span><span class="pft" style="left:62.22%;top:81.00%">پاتری</span></div>
         </div>
       </div>
     </article>
@@ -626,7 +629,7 @@ body.present .credit{display:none}
   <footer class="credit">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
     <p>ئەم پەڕەیە دروستکراوە لەلایەن<br><b>لەوەند کامەران ابراهیم</b></p>
-    <small>پرۆجێکتی وانەی ژینگە · وزەی خۆر بۆ ماڵەکانی کوردستان · ٢٠٢٦</small>
+    <small>پرۆجێکتی وانەی ژینگە، وزەی خۆر بۆ ماڵەکانی کوردستان، ٢٠٢٦</small>
   </footer>
 </main>
 
@@ -889,7 +892,8 @@ function setWire(id,kw){const el=$(id);const on=kw>.03;el.classList.toggle('on',
 const lblCache={};
 function setLabel(id,text,state){
   const h=HL[id];h.className='hl'+(state?' '+state:'');
-  if(lblCache[id]===text) return; lblCache[id]=text;h.textContent=text;
+  if(lblCache[id]===text) return; lblCache[id]=text;
+  const [nm,val]=text.split('|');h.innerHTML='<span class="hn"></span><span class="hv"></span>';h.firstChild.textContent=nm;h.lastChild.textContent=val||'';
 }
 // sky colours through the day: [hour, top, bottom]
 const SKY=[[0,'#0b1440','#1f2a5c'],[5,'#1a2150','#3a3f6e'],[6.2,'#f39a68','#fcd9a6'],[7.3,'#f8c08e','#fdebc9'],[8.6,'#8cc4ef','#e2f0f6'],
@@ -934,16 +938,16 @@ function render(){
   $('battLvl').setAttribute('points',pts([[12.9,3.15,T+.15],[12.9,4.1,T+.15],[12.9,4.1,zt],[12.9,3.15,zt]]));
   $('battLvl').setAttribute('fill',soc<.25?'var(--load)':'var(--batt)');
   $('battLvl').setAttribute('class',r.charge>.05?'chg':'');
-  setLabel('tBatt','پاتری · '+pct(Math.round(soc*100))+' '+(r.charge>.05?'▲':r.dis>.05?'▼':''),soc<.25?'bad':'');
+  setLabel('tBatt','پاتری|'+pct(Math.round(soc*100))+' '+(r.charge>.05?'▲':r.dis>.05?'▼':''),soc<.25?'bad':'');
   // house windows
   const powered=r.unmet<r.L*.4;
   svg.querySelectorAll('.win').forEach(w=>{w.classList.toggle('dark',!powered);w.classList.toggle('lit',powered&&dark>.15);});
   $('glow').setAttribute('opacity',powered?(dark*2).toFixed(2):'0');
   // labels
-  setLabel('tGrid','حکومی · '+(r.g?(r.grd>.03?f1(r.grd)+' kW':'هەیە'):'بڕاوە'),r.g?'':'bad');
-  setLabel('tSol','سۆلار · '+f1(r.sol)+' kW',r.sol>.03?'':'off');
-  setLabel('tGen','مۆلیدە · '+(r.gen>.02?f1(r.gen)+' kW':'کوژاوە'),r.gen>.02?'':'off');
-  setLabel('tHouse','ماڵ · '+f1(r.L)+' kW',r.unmet>.05?'bad':'');
+  setLabel('tGrid','حکومی|'+(r.g?(r.grd>.03?f1(r.grd)+' kW':'هەیە'):'بڕاوە'),r.g?'':'bad');
+  setLabel('tSol','سۆلار|'+f1(r.sol)+' kW',r.sol>.03?'':'off');
+  setLabel('tGen','مۆلیدە|'+(r.gen>.02?f1(r.gen)+' kW':'کوژاوە'),r.gen>.02?'':'off');
+  setLabel('tHouse','ماڵ|'+f1(r.L)+' kW',r.unmet>.05?'bad':'');
   // status card
   $('clock').textContent=fmtT(t);
   let h='';
@@ -963,7 +967,7 @@ function render(){
   $('sBatt').innerHTML='<span dir="ltr">'+ku(Math.round(soc*100))+'<small>%</small></span>';
   $('sBattBar').style.width=(soc*100).toFixed(1)+'%';
   $('sBattBar').style.background=soc<.25?'var(--load)':'var(--batt)';
-  $('sBattState').textContent=r.charge>.05?'بارگاوی دەبێت · '+f1(r.charge)+' kW':r.dis>.05?'خاڵی دەبێتەوە · '+f1(r.dis)+' kW':'وەستاوە';
+  $('sBattState').textContent=r.charge>.05?'بارگاوی دەبێت بە '+f1(r.charge)+' kW':r.dis>.05?'خاڵی دەبێتەوە بە '+f1(r.dis)+' kW':'وەستاوە';
   // sparkline
   const H=st.hist, max=5.5, y=v=>(38-v/max*36).toFixed(2);
   let pl='',ps='';for(let i=0;i<96;i++){if(!H[i])continue;pl+=`${i},${y(H[i].l)} `;ps+=`${i},${y(H[i].s)} `;}
@@ -1120,9 +1124,9 @@ function sumTiles(a){
   $('calSum').innerHTML=[['کۆی بەکارهێنان',kwhTxt(a.load)],['لە سۆلار و پاتری',pct(Math.round(a.share*100))],['مۆلیدە',kwhTxt(a.gen)],['تێچوو',iqd(a.cost)+' دینار'],['CO₂',ku(Math.round(a.co2))+' کگم']]
     .map(([k,v])=>`<div class="ct"><span class="lbl">${k}</span><b>${v}</b></div>`).join('');}
 function dayDetail(o){const a=agg([o]);
-  return `<b>${ku(o.date[1])}ی ${MONTHS[o.date[0]]}</b> · ${o.cloudy?'هەوراوی':'ساماڵ'} · کارەبای حکومی ${ku(Math.round(o.gridH))} کاتژمێر هات · کۆی بەکارهێنان ${f1(o.load)} kWh`+
+  return `<b>${ku(o.date[1])}ی ${MONTHS[o.date[0]]}</b>، ${o.cloudy?'هەوراوی':'ساماڵ'}، کارەبای حکومی ${ku(Math.round(o.gridH))} کاتژمێر هات، کۆی بەکارهێنان ${f1(o.load)} kWh`+
     `<div class="drow">${[['سۆلار',o.sol,'var(--solar)'],['پاتری',o.bat,'var(--batt)'],['حکومی',o.grd,'var(--grid)'],['مۆلیدە',o.gen,'var(--gen)']].map(([n,v,c])=>`<span><i style="background:${c}"></i>${n}: ${f1(v)} kWh</span>`).join('')}</div>`+
-    `<div class="mut">تێچوو: ${iqd(a.cost)} دینار · CO₂: ${f1(a.co2)} کگم · بەرهەمی پانێڵەکان: ${f1(o.solProd)} kWh</div>`;}
+    `<div class="mut">تێچوو: ${iqd(a.cost)} دینار، CO₂: ${f1(a.co2)} کگم، بەرهەمی پانێڵەکان: ${f1(o.solProd)} kWh</div>`;}
 function renderCal(){
   if(!YEAR){YEAR=buildYear();
     // the tariff is applied to each month's total, so each month gets its own average price per kWh
