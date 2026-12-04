@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="سیمولەیشنێکی جووڵاو بۆ وانەی ژینگە: سۆلار، پاتری، مۆلیدە و کارەبای حکومی لە ماڵێکی کوردستاندا. دروستکراوە لەلایەن لەوەند کامەران ابراهیم.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ckb_IQ">
+<meta property="og:site_name" content="وزەی ماڵ">
+<meta property="og:title" content="وزەی خۆر: کارەبای پاک بۆ ماڵەکانی کوردستان">
+<meta property="og:description" content="سیمولەیشنێکی جووڵاو بۆ وانەی ژینگە: سۆلار، پاتری، مۆلیدە و کارەبای حکومی. دروستکراوە لەلایەن لەوەند کامەران ابراهیم.">
+<meta property="og:url" content="https://lawand-eng.github.io/solar-energy/">
+<meta property="og:image" content="https://lawand-eng.github.io/solar-energy/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ماڵێک لەگەڵ پانێڵی سۆلار، پاتری، مۆلیدە و تەلی کارەبای حکومی">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1d1c1a">
 <style>html,body{margin:0}body{font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -114,7 +127,6 @@ input[type=range]{width:100%;accent-color:var(--gen)}
 .lblbg{fill:var(--chip);stroke:var(--stroke);stroke-width:1.2}
 .lbl-off .lblbg{fill:#e3ddd0}
 .lbl-bad .lblbg{fill:#ffc9c2}
-@media (prefers-reduced-motion: reduce){.wire .flow,.gen.on .gen-body,.gen.on .smoke circle{animation:none}.gen.on .smoke circle{opacity:.5}}
 
 @media (max-width:920px){
   .stage{display:flex;flex-direction:column}
@@ -251,7 +263,6 @@ body.present .toc{display:none}
 .gfs{font-size:13px;padding:6px 12px;background:var(--card);color:var(--fg)}
 #scene .chg{animation:chg 1.2s ease-in-out infinite}
 @keyframes chg{50%{opacity:.55}}
-@media (prefers-reduced-motion: reduce){#scene .chg{animation:none}}
 /* classroom presentation (fullscreen) */
 /* usage calendar */
 .cal{padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -815,7 +826,7 @@ addEventListener('resize',placeLabels);addEventListener('load',placeLabels);requ
 // ---------- simulation ----------
 const SOL_CAP=5, BATT_CAP=10, BATT_P=3, GEN_CAP=4, MIN_SOC=.2, GEN_START=.5;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const st={t:9.5,play:!reduce,speed:1,gridMode:'schedule',genMode:'auto',cloudy:false,batt:6.2,
+const st={t:9.5,play:true,speed:1,gridMode:'schedule',genMode:'auto',cloudy:false,batt:6.2,
   day:{solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0},hist:[],slot:-1,cur:null};
 const gauss=(t,m,w)=>Math.exp(-((t-m)**2)/(2*w*w));
 // a typical home: about 22–24 kWh a day (≈ 700 kWh a month)
@@ -1058,7 +1069,7 @@ function applyStep(i){
   st.cloudy=!!s.cloudy; st.gridMode=s.grid||'schedule'; st.genMode=s.gen||'auto';
   syncSeg('weather',st.cloudy?'cloudy':'clear'); syncSeg('gridMode',st.gridMode); syncSeg('genMode',st.genMode);
   st.t=s.t; seed(); if(s.batt!==undefined) st.batt=s.batt; st.cur=null;
-  st.play=!!s.play&&!reduce; syncPlay();
+  st.play=!!s.play; syncPlay();
   setFocus(s.focus);
   $('gNum').textContent=ku(gi+1)+' / '+ku(steps.length);
   $('gTitle').textContent=s.title; $('gText').textContent=s.text;
