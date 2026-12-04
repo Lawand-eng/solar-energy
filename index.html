@@ -320,9 +320,17 @@ body.present .gfs{background:var(--chip);color:#25241f}
   .sec h2,.calhead h2{font-size:21px}
   .cmp .r{font-size:14px}
   .tile b{font-size:16px}
-  .pflow{min-width:0}
-  .pflow text{font-size:26px}
-  .pflow .sub{font-size:21px}
+  .pflow{min-width:640px}
+  .pflow text{font-size:21px}
+  .pflow .sub{font-size:17px}
+  .pflowwrap::after{content:"← ڕایبکێشە بۆ بینینی هەمووی →";display:block;position:sticky;right:0;width:calc(100vw - 60px);text-align:center;font-size:13px;color:var(--muted);padding-top:4px}
+  #compare table,#compare tbody,#compare tr,#compare td{display:block;min-width:0;width:auto}
+  #compare thead{display:none}
+  #compare tr{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+  #compare td{border:0;padding:5px 0}
+  #compare td::before{content:attr(data-l);display:block;color:var(--muted);font-size:13px;font-weight:700}
+  #compare td:first-child{font-family:var(--f-display);font-size:18px;font-weight:800;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px}
+  #compare td:first-child::before{content:none}
   table{font-size:14px}
   .toc a{font-size:14.5px;padding:6px 13px}
 }
@@ -555,9 +563,9 @@ body.present .gfs{background:var(--chip);color:#25241f}
         <table>
           <thead><tr><th>سەرچاوە</th><th>CO₂ بۆ هەر kWh</th><th>پیسبوونی هەوا</th><th>دەنگە دەنگ</th><th>بەردەستبوون</th></tr></thead>
           <tbody>
-            <tr><td>سۆلار</td><td class="good">٠ لە کاتی کارکردن<br><span class="note">نزیکەی ٠٫٠٥ کگم لە دروستکردن و گواستنەوەی پانێڵەکاندا</span></td><td class="good">نییە لە کاتی کارکردن</td><td class="good">بێدەنگ</td><td class="mid">تەنها بە ڕۆژ (پاتری بۆ شەو)</td></tr>
-            <tr><td>کارەبای حکومی</td><td class="mid">نزیکەی ٠٫٧ کگم</td><td class="mid">لە وێستگەکانەوە</td><td class="good">بێدەنگ لە ماڵ</td><td class="bad">بڕانی بەردەوام</td></tr>
-            <tr><td>مۆلیدە (دیزڵ)</td><td class="bad">نزیکەی ١ کگم</td><td class="bad">زۆر: دووکەڵ، NOx، تەنۆلکە</td><td class="bad">بەرز</td><td class="mid">بەپێی سووتەمەنی و ئەمپێر</td></tr>
+            <tr><td data-l="سەرچاوە">سۆلار</td><td data-l="CO₂ بۆ هەر kWh" class="good">٠ لە کاتی کارکردن<br><span class="note">نزیکەی ٠٫٠٥ کگم لە دروستکردن و گواستنەوەی پانێڵەکاندا</span></td><td data-l="پیسبوونی هەوا" class="good">نییە لە کاتی کارکردن</td><td data-l="دەنگە دەنگ" class="good">بێدەنگ</td><td data-l="بەردەستبوون" class="mid">تەنها بە ڕۆژ (پاتری بۆ شەو)</td></tr>
+            <tr><td data-l="سەرچاوە">کارەبای حکومی</td><td data-l="CO₂ بۆ هەر kWh" class="mid">نزیکەی ٠٫٧ کگم</td><td data-l="پیسبوونی هەوا" class="mid">لە وێستگەکانەوە</td><td data-l="دەنگە دەنگ" class="good">بێدەنگ لە ماڵ</td><td data-l="بەردەستبوون" class="bad">بڕانی بەردەوام</td></tr>
+            <tr><td data-l="سەرچاوە">مۆلیدە (دیزڵ)</td><td data-l="CO₂ بۆ هەر kWh" class="bad">نزیکەی ١ کگم</td><td data-l="پیسبوونی هەوا" class="bad">زۆر: دووکەڵ، NOx، تەنۆلکە</td><td data-l="دەنگە دەنگ" class="bad">بەرز</td><td data-l="بەردەستبوون" class="mid">بەپێی سووتەمەنی و ئەمپێر</td></tr>
           </tbody>
         </table>
       </div>
