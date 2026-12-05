@@ -1044,9 +1044,9 @@ function render(){
   h+=r.g?pill('p-info','کارەبای حکومی هاتووە'):pill('p-warn','کارەبای حکومی بڕاوە');
   if(r.sUse>.05) h+=pill('p-ok','سۆلار '+f1(r.sUse)+' kW دەدات بە ماڵ');
   if(r.gch>.05) h+=pill('p-info','کارەبای حکومی پاتری بارگاوی دەکات '+f1(r.gch)+' kW');
-  if(r.sol>.05&&st.season==='summer') h+=pill('p-warn','گەرما: پانێڵ ١٣% کەمتر کارا دەبێت');
+  if(r.sol>.05&&st.season==='summer') h+=pill('p-warn','گەرما: پانێڵ '+pct(13)+' کەمتر کارا دەبێت');
   if(r.sol>.05&&st.season==='winter') h+=pill('p-info','زستان: خۆر نزمە و ڕۆژ کورتە');
-  if(r.sol>.05&&st.dusty) h+=pill('p-warn','تۆز: بەرهەمی پانێڵ ٢٥% کەم بووە');
+  if(r.sol>.05&&st.dusty) h+=pill('p-warn','تۆز: بەرهەمی پانێڵ '+pct(25)+' کەم بووە');
   if(r.dis>.05) h+=pill('p-ok','پاتری بەکاردێت');
   if(r.gen>.02) h+=pill('p-warn','مۆلیدە کار دەکات');
   if(r.unmet>.05) h+=pill('p-bad','کارەبا بەشی ماڵ ناکات');
