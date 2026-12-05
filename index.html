@@ -248,7 +248,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .toc a:hover{border-color:var(--line)}
 .toc a[aria-current="true"]{background:var(--chip);color:#25241f;border-color:var(--stroke)}
 .toc a:focus-visible{outline:2px solid var(--grid);outline-offset:2px}
-#guide,#sim,#calendar,#solar-cell,#to-home,#compare,#pros-cons,#sources{scroll-margin-top:72px}
+#guide,#sim,#timeline,#calendar,#solar-cell,#to-home,#tilt,#compare,#year-co2,#pros-cons,#sources{scroll-margin-top:72px}
 body.present .toc{display:none}
 .side .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .side .stat{padding:10px 12px;gap:4px}
@@ -398,6 +398,44 @@ body.present .gfs{background:var(--chip);color:#25241f}
   .refs{font-size:11px}
   .credit{break-inside:avoid;padding:14px 0 0}
 }
+/* system size sliders */
+.szr{display:grid;grid-template-columns:76px 1fr 64px;gap:8px;align-items:center;font-size:13px;font-weight:600}
+.szr input{width:100%;accent-color:var(--batt)}
+.szr b{font-variant-numeric:tabular-nums;text-align:left;white-space:nowrap}
+/* 24-hour timeline */
+.tl{padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.tl h2{font-family:var(--f-display);font-size:18px;margin:0;line-height:1.6}
+.tlgrid{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px}
+.tlrows{position:relative;height:150px}
+.tlrows span{position:absolute;right:0;display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.tlplot{position:relative;cursor:pointer;padding-bottom:22px}
+.tlplot svg{display:block;width:100%;height:150px;border-radius:6px;background:color-mix(in srgb,var(--line) 25%,transparent)}
+.tlhours{position:absolute;inset:auto 0 0 0;height:20px}
+.tlhours span{position:absolute;transform:translateX(50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl .note{margin:0}
+body.present .tl{display:none}
+@media (max-width:600px){.tlgrid{grid-template-columns:70px minmax(0,1fr)}.tlrows span{font-size:12px}}
+/* tap-to-explain words */
+.term{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration:underline dotted color-mix(in srgb,var(--grid) 70%,transparent);text-decoration-thickness:2px;text-underline-offset:4px;pointer-events:auto}
+.term:hover,.term:focus-visible{color:var(--grid);outline:none}
+.gloss{position:fixed;z-index:60;background:var(--card);color:var(--fg);border:1.5px solid var(--stroke);border-radius:12px;box-shadow:4px 4px 0 var(--shade);padding:10px 14px;direction:rtl;font-size:14.5px;line-height:1.8}
+.gloss b{font-family:var(--f-display);font-size:16px;color:var(--grid)}
+.gloss p{margin:2px 0 0}
+/* panel tilt */
+.tiltbox{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:center}
+.tiltpic{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(#bfe0f7,#eaf4fb);border:1.5px solid var(--line)}
+.tiltpic svg{display:block;width:100%;height:auto}
+.tside{position:absolute;bottom:6px;font-size:13px;font-weight:800;color:#25241f}
+.tray{stroke:#f0b400;stroke-width:3;stroke-dasharray:8 8;animation:flowdash .9s linear infinite}
+.tiltctl{display:flex;flex-direction:column;gap:8px}
+.tiltctl input{width:100%;accent-color:var(--solar)}
+.tres{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tres>div{border:1.5px dashed var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.tres b{font-family:var(--f-display);font-size:24px;color:var(--batt);line-height:1.4}
+@media (max-width:760px){.tiltbox{grid-template-columns:1fr}}
+/* did you know */
+.fact p{margin:2px 0;font-size:14.5px;line-height:1.85}
+@media print{.sizes input,.fact,#tilt,.gloss,#tlCur{display:none!important}.term{text-decoration:none}}
 /* credit footer */
 .credit{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 16px 34px;border-top:1.5px dashed var(--line);margin-top:6px}
 .credit svg{width:34px;height:34px;fill:none;stroke:var(--solar);stroke-width:2;stroke-linecap:round}
@@ -426,6 +464,7 @@ body.present .credit{display:none}
     <a href="#calendar">ڕۆژمێر</a>
     <a href="#solar-cell">تاقەی شەمسی</a>
     <a href="#to-home">لە تاقەوە بۆ ماڵ</a>
+    <a href="#tilt">ئاراستەی پانێڵ</a>
     <a href="#compare">بەراورد</a>
     <a href="#pros-cons">سوود و کەموکوڕی</a>
     <a href="#sources">سەرچاوەکان</a>
@@ -515,6 +554,12 @@ body.present .credit{display:none}
   </section>
 
   <aside class="side">
+  <section class="stat card sizes" aria-label="قەبارەی سیستەم">
+    <div class="head"><span class="lbl">قەبارەی سیستەمەکە بگۆڕە</span><span class="tag" style="background:#d6efc0" id="szCost">٩ ملیۆن دینار</span></div>
+    <label class="szr"><span>پانێڵی سۆلار</span><input type="range" id="szSol" min="0" max="10" step="1" value="5"><b id="szSolV">٥ kW</b></label>
+    <label class="szr"><span>پاتری</span><input type="range" id="szBatt" min="0" max="20" step="5" value="10"><b id="szBattV">١٠ kWh</b></label>
+    <div class="mut" id="szNote">—</div>
+  </section>
   <section class="stat card money" aria-label="تێچووی کارەبا">
     <div class="head"><span class="lbl">تێچووی کارەبا لە مانگێکدا</span><span class="tag" style="background:#ffe9a6">دینار</span></div>
     <div class="cmp">
@@ -523,12 +568,12 @@ body.present .credit{display:none}
     </div>
     <div class="msave"><span class="lbl">پاشەکەوت</span><span class="big" id="mSave" style="color:var(--batt)">—</span></div>
     <div class="mut" id="mPay">—</div>
-    <div class="note">کارەبای حکومی بە پلە: ٧٢ دینار بۆ یەکەم ٤٠٠ kWh، پاشان ١٠٨، ١٧٥، ٢٦٥ و ٣٥٠، مۆلیدە نزیکەی ١٥ هەزار دینار بۆ هەر ئەمپێرێک لە مانگێکدا (≈ ٢٥٠ دینار بۆ kWh)، سیستەم و دامەزراندن ٩ ملیۆن دینار</div>
+    <div class="note">کارەبای حکومی بە پلە: ٧٢ دینار بۆ یەکەم ٤٠٠ kWh، پاشان ١٠٨، ١٧٥، ٢٦٥ و ٣٥٠، مۆلیدە نزیکەی ١٥ هەزار دینار بۆ هەر ئەمپێرێک لە مانگێکدا (≈ ٢٥٠ دینار بۆ kWh)، سیستەم و دامەزراندن <span id="mSys">٩ ملیۆن</span> دینار</div>
   </section>
 
   <section class="stats">
     <div class="stat card">
-      <div class="head"><span class="lbl">بەرهەمی سۆلار</span><span class="tag" style="background:#ffe9a6">٥ kW</span></div>
+      <div class="head"><span class="lbl">بەرهەمی سۆلار</span><span class="tag" style="background:#ffe9a6" id="tagSol">٥ kW</span></div>
       <div class="big" id="sSol">٠<small>kW</small></div>
       <div class="bar"><span id="sSolBar" style="background:var(--solar)"></span></div>
       <div class="mut" id="sSolDay">ئەمڕۆ: ٠ kWh</div>
@@ -540,7 +585,7 @@ body.present .credit{display:none}
       <div class="legend"><span><i style="background:var(--load)"></i>بەکارهێنان</span><span><i style="background:var(--solar)"></i>سۆلار</span></div>
     </div>
     <div class="stat card">
-      <div class="head"><span class="lbl">پاتری</span><span class="tag" style="background:#c9f0d9">١٠ kWh</span></div>
+      <div class="head"><span class="lbl">پاتری</span><span class="tag" style="background:#c9f0d9" id="tagBatt">١٠ kWh</span></div>
       <div class="big" id="sBatt"><span dir="ltr">٠<small>%</small></span></div>
       <div class="bar"><span id="sBattBar" style="background:var(--batt)"></span></div>
       <div class="mut" id="sBattState">—</div>
@@ -549,6 +594,12 @@ body.present .credit{display:none}
       <div class="head"><span class="lbl">سەرچاوەکانی ئەمڕۆ</span><span class="tag" style="background:#d6e4ff">kWh</span></div>
       <div class="mix" id="mix"></div>
     </div>
+  </section>
+
+  <section class="stat card fact" aria-label="دەزانیت؟">
+    <div class="head"><span class="lbl">💡 دەزانیت؟</span><button class="btn tbtn" id="factNext" type="button">دانەیەکی تر ←</button></div>
+    <p id="factText"></p>
+    <div class="mut" id="factNum"></div>
   </section>
 
   <section class="stat card co2c" aria-label="کاریگەری ژینگەیی">
@@ -563,6 +614,18 @@ body.present .credit{display:none}
   </section>
   </aside>
   </div>
+
+  <section class="tl card" id="timeline" aria-labelledby="tlTitle">
+    <div class="calhead"><h2 id="tlTitle">ڕۆژەکە بە کورتی (٢٤ کاتژمێر)</h2><span class="mut" id="tlSum"></span></div>
+    <div class="tlgrid">
+      <div class="tlrows"><span style="top:0;height:34px">خۆر</span><span style="top:40px;height:24px">کارەبای حکومی</span><span style="top:70px;height:24px">مۆلیدە</span><span style="top:100px;height:46px">پاتری</span></div>
+      <div class="tlplot" id="tlPlot" title="کلیک بکە بۆ چوونە ئەو کاتە">
+        <svg viewBox="0 0 960 150" preserveAspectRatio="none" aria-hidden="true"><g id="tlData"></g><line id="tlCur" y1="0" y2="150" stroke="var(--fg)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+        <div class="tlhours" id="tlHours" dir="ltr"></div>
+      </div>
+    </div>
+    <p class="note">ڕۆژێکی تەواو بە هەمان ڕێکخستنی سەرەوە (وەرز، کەشوهەوا، قەبارەی سیستەم). هێڵی ڕەش کاتی ئێستایە، و دەتوانیت کلیک لە شوێنێکی شریتەکە بکەیت بۆ چوونە ئەو کاتە.</p>
+  </section>
 
   <section class="cal card" id="calendar" aria-labelledby="calTitle">
     <div class="calhead">
@@ -641,9 +704,39 @@ body.present .credit{display:none}
           <rect x="461" y="146" width="28" height="22" fill="var(--batt)"/>
           <rect x="505" y="150" width="5" height="14" fill="var(--stroke)"/>
         </svg>
-          <div class="pflbl" aria-hidden="true" dir="rtl"><span class="pft" style="left:90.56%;top:70.00%">تاقەی شەمسی</span><span class="pft sub" style="left:70.78%;top:23.00%">ڕاستەوخۆ (DC)</span><span class="pft" style="left:53.33%;top:12.00%">ئینڤێرتەر</span><span class="pft sub" style="left:32.78%;top:15.00%">گۆڕاو (AC)</span><span class="pft" style="left:12.78%;top:70.00%">ماڵ</span><span class="pft" style="left:62.22%;top:81.00%">پاتری</span></div>
+          <div class="pflbl" dir="rtl"><span class="pft" style="left:90.56%;top:70.00%">تاقەی شەمسی</span><span class="pft sub" style="left:70.78%;top:23.00%">ڕاستەوخۆ (DC)</span><span class="pft" style="left:53.33%;top:12.00%">ئینڤێرتەر</span><span class="pft sub" style="left:32.78%;top:15.00%">گۆڕاو (AC)</span><span class="pft" style="left:12.78%;top:70.00%">ماڵ</span><span class="pft" style="left:62.22%;top:81.00%">پاتری</span></div>
         </div>
       </div>
+    </article>
+
+    <article class="sec card wide tilt" id="tilt">
+      <h2>ئاراستە و لاری پانێڵ</h2>
+      <p class="mut">لە کوردستان خۆر لە نیوەڕۆدا لە لای باشوورەوەیە. بۆیە پانێڵ باشترە ڕووی لە باشوور بێت و بە پێی وەرز لار بکرێتەوە.</p>
+      <div class="tiltbox">
+        <div class="tiltpic">
+          <svg viewBox="0 0 600 250" aria-hidden="true">
+            <rect x="0" y="210" width="600" height="40" fill="var(--grass)" stroke="var(--stroke)" stroke-width="1.5"/>
+            <g id="tRays"></g>
+            <g id="tSun"><circle r="20" fill="#f3dc7a" stroke="var(--stroke)" stroke-width="1.5"/></g>
+            <g id="tPanel"></g>
+          </svg>
+          <span class="tside" style="right:10px">باشوور ☀</span><span class="tside" style="left:10px">باکوور</span>
+        </div>
+        <div class="tiltctl">
+          <label for="tTilt">لاری پانێڵ: <b id="tTiltV">٣٠°</b></label>
+          <input type="range" id="tTilt" min="0" max="90" step="5" value="30">
+          <div class="lbl">ڕووی پانێڵ</div>
+          <div class="seg" id="tDir" role="group" aria-label="ڕووی پانێڵ"><button type="button" data-v="s" aria-pressed="true">باشوور</button><button type="button" data-v="n" aria-pressed="false">باکوور</button></div>
+          <div class="lbl">وەرز (بەرزی خۆر لە نیوەڕۆدا)</div>
+          <div class="seg" id="tSeason" role="group" aria-label="وەرز"><button type="button" data-v="77" aria-pressed="false">هاوین</button><button type="button" data-v="54" aria-pressed="true">بەهار</button><button type="button" data-v="30" aria-pressed="false">زستان</button></div>
+          <div class="tres">
+            <div><span class="lbl">ئێستا لە نیوەڕۆدا</span><b id="tNow">—</b></div>
+            <div><span class="lbl">بەرهەمی ساڵانە</span><b id="tYear">—</b></div>
+          </div>
+          <div class="mut" id="tMsg"></div>
+        </div>
+      </div>
+      <p class="note">ژمارەکان خەمڵاندنن بۆ هەولێر (پانی ٣٦°). ئەگەر ڕووی پانێڵ لە ڕۆژهەڵات یان ڕۆژئاوا بێت، نزیکەی ٨٥% ی باشترین بەرهەمی ساڵانە دەدات.</p>
     </article>
 
     <article class="sec card wide" id="compare">
@@ -750,6 +843,44 @@ function wire(id,arr,color){
 }
 const LBLP={};
 function label(id,x,y,z){const p=P(x,y,z);LBLP[id]=p;return `<g id="${id}" class="lbl" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><g class="lblin"><rect class="lblbg" rx="9" height="20" y="-10"/><text class="lbltxt" text-anchor="middle" dominant-baseline="central" direction="rtl"></text></g></g>`;}
+
+// ---------- words students can tap for a short explanation ----------
+const TERMS={
+  'ئینڤێرتەر':'ئامێرێکە کارەبای ڕاستەوخۆ (DC) ی پانێڵ و پاتری دەگۆڕێت بۆ کارەبای گۆڕاو (AC)، کە ئامێرەکانی ماڵ پێی کار دەکەن.',
+  'ئەلیکترۆن':'بچووکترین پارچەی بارگەی کارەبا. کاتێک ئەلیکترۆنەکان بە وایەردا دەڕۆن، کارەبا دروست دەبێت.',
+  'فۆتۆن':'پارچەیەکی زۆر بچووکی ڕووناکی. تیشکی خۆر لە ملیارەها فۆتۆن پێکدێت کە وزە هەڵدەگرن.',
+  'ئەمپێر':'یەکەی تەوژمی کارەبا. لە کوردستان پارەی مۆلیدە بە ئەمپێر دەدرێت: هەر ئەمپێرێک نزیکەی ٢٢٠ وات.',
+  'CO₂':'دووەم ئۆکسیدی کاربۆن: ئەو گازەی کە کاتێک نەوت، گاز یان دیزڵ دەسووتێت دروست دەبێت و زەوی گەرم دەکات.',
+  'kWh':'کیلۆوات کاتژمێر: بڕی وزە. ئامێرێکی ١٠٠٠ وات بۆ یەک کاتژمێر = ١ kWh. پارەی کارەبا بە kWh حیساب دەکرێت.',
+  'kW':'کیلۆوات: هێز، واتە لەم ساتەدا چەند کارەبا بەکاردێت یان دروست دەبێت. ١ kW = ١٠٠٠ وات، وەک ١٠ گڵۆپی ١٠٠ وات.',
+  'DC':'کارەبای ڕاستەوخۆ: ئەلیکترۆنەکان تەنها بە یەک ئاراستە دەڕۆن. پانێڵ و پاتری کارەبای DC دەدەن.',
+  'AC':'کارەبای گۆڕاو: ئاراستەی کارەبا ٥٠ جار لە چرکەیەکدا دەگۆڕێت. کارەبای ماڵ و حکومەت AC ە.'
+};
+const TERM_RE=new RegExp('('+Object.keys(TERMS).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![A-Za-z])');
+function linkTerms(root){
+  if(!root)return; const seen=new Set(),w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+  while(w.nextNode())nodes.push(w.currentNode);
+  root.querySelectorAll('.term').forEach(b=>seen.add(b.dataset.term));
+  nodes.forEach(n=>{
+    if(n.parentElement.closest('button,a,script,style,svg,input,select,.term'))return;
+    let node=n,m;
+    while(node&&(m=node.data.match(TERM_RE))){
+      const k=m[1];if(seen.has(k)){const rest=node.splitText(m.index+k.length);node=rest;continue;}
+      seen.add(k); const mid=node.splitText(m.index), after=mid.splitText(k.length);
+      const b=document.createElement('button');b.type='button';b.className='term';b.dataset.term=k;b.textContent=k;mid.replaceWith(b);node=after;
+    }
+  });
+}
+const gloss=document.createElement('div');gloss.className='gloss';gloss.setAttribute('role','tooltip');gloss.hidden=true;document.body.appendChild(gloss);
+function hideGloss(){gloss.hidden=true;}
+document.addEventListener('click',e=>{const b=e.target.closest('.term');
+  if(!b){if(!e.target.closest('.gloss'))hideGloss();return;}
+  e.stopPropagation(); gloss.innerHTML='<b></b><p></p>'; gloss.firstChild.textContent=b.dataset.term; gloss.lastChild.textContent=TERMS[b.dataset.term]; gloss.hidden=false;
+  const r=b.getBoundingClientRect(),gw=Math.min(300,innerWidth-24);gloss.style.width=gw+'px';
+  let x=r.left+r.width/2-gw/2;x=Math.max(12,Math.min(innerWidth-gw-12,x));gloss.style.left=x+'px';
+  const gh=gloss.offsetHeight;gloss.style.top=(r.bottom+8+gh>innerHeight?Math.max(8,r.top-gh-8):r.bottom+8)+'px';});
+addEventListener('keydown',e=>{if(e.key==='Escape')hideGloss();});
+addEventListener('scroll',hideGloss,{passive:true});
 
 // ---------- build scene ----------
 let s='';
@@ -901,7 +1032,7 @@ if('ResizeObserver' in window) new ResizeObserver(placeLabels).observe(svg);
 addEventListener('resize',placeLabels);addEventListener('load',placeLabels);requestAnimationFrame(placeLabels);
 
 // ---------- simulation ----------
-const SOL_CAP=5, BATT_CAP=10, BATT_P=3, GEN_CAP=4, MIN_SOC=.2, GEN_START=.5;
+let SOL_CAP=5, BATT_CAP=10; const BATT_P=3, GEN_CAP=4, MIN_SOC=.2, GEN_START=.5;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const st={t:9.5,play:true,speed:1,gridMode:'schedule',genMode:'auto',cloudy:false,season:'mild',dusty:false,batt:6.2,
   day:{solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0},hist:[],slot:-1,cur:null};
@@ -947,30 +1078,32 @@ function integrate(dt){
 // KRG household tariff (Runaki, 2025): tiered per kWh each month. Generator: ~15,000 IQD per ampere a month ≈ 250 IQD per kWh
 const TIERS=[[400,72],[400,108],[400,175],[400,265],[Infinity,350]];
 function tierCost(kwh){let c=0,left=Math.max(0,kwh);for(const [size,p] of TIERS){const u=Math.min(left,size);c+=u*p;left-=u;if(left<=0)break;}return c;}
-const PRICE_GEN=250, SYS_COST=9000000;
+const PRICE_GEN=250;
+// installed price: about 1 million IQD per kW of panels (with inverter) and 400 thousand per kWh of battery
+const sysCost=()=>SOL_CAP*1e6+BATT_CAP*4e5;
 let noSolar=false;
 const moneyCache={};
 function simDay(withSolar){
   const keep={t:st.t,batt:st.batt,day:st.day,hist:st.hist,slot:st.slot,cur:st.cur};
-  noSolar=!withSolar; st.batt=withSolar?5.5:0; st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0}; st.hist=[]; st.slot=-1;
+  noSolar=!withSolar; st.batt=withSolar?BATT_CAP*.55:0; st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0}; st.hist=[]; st.slot=-1;
   for(st.t=0;st.t<24;st.t+=.05) integrate(.05);
   const d=st.day; noSolar=false; Object.assign(st,keep);
   return (tierCost(d.grd*30)+(d.gen+(withSolar?0:d.unmet))*30*PRICE_GEN)/30;
 }
 const fmtIQD=n=>n>=1e6?ku((n/1e6).toFixed(1))+' ملیۆن':ku(Math.round(n/1000))+' هەزار';
 function renderMoney(){
-  const key=[st.cloudy,st.gridMode,st.genMode,st.season,st.dusty].join('|');
+  const key=[st.cloudy,st.gridMode,st.genMode,st.season,st.dusty,SOL_CAP,BATT_CAP].join('|');
   let m=moneyCache[key];
   if(!m){const a=simDay(false)*30,b=simDay(true)*30;m=moneyCache[key]={no:a,sol:b};}
   const save=Math.max(0,m.no-m.sol), mx=Math.max(1,m.no,m.sol);
   $('mNo').textContent=fmtIQD(m.no); $('mSol').textContent=fmtIQD(m.sol);
   $('mNoBar').style.width=(m.no/mx*100).toFixed(1)+'%'; $('mSolBar').style.width=(m.sol/mx*100).toFixed(1)+'%';
   $('mSave').textContent=fmtIQD(save)+' دینار';
-  $('mPay').textContent=save>0?'سیستەمەکە لە نزیکەی '+ku((SYS_COST/(save*12)).toFixed(1))+' ساڵدا پارەی خۆی دەداتەوە'+(st.cloudy?' (ئەگەر هەموو ڕۆژێک هەوراوی بێت)':''):'—';
+  $('mPay').textContent=save>0?'سیستەمەکە لە نزیکەی '+ku((sysCost()/(save*12)).toFixed(1))+' ساڵدا پارەی خۆی دەداتەوە'+(st.cloudy?' (ئەگەر هەموو ڕۆژێک هەوراوی بێت)':''):'—';
 }
 function seed(){
   st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0};st.hist=[];st.slot=-1;
-  const end=st.t; let b=st.batt; st.batt=5.5;
+  const end=st.t; let b=st.batt; st.batt=BATT_CAP*.55;
   for(st.t=0;st.t<end;st.t+=.05) integrate(.05);
   st.t=end; if(b===undefined) b=st.batt;
 }
@@ -1026,11 +1159,11 @@ function render(){
   $('wSol').style.setProperty('--c',r.dis>r.sUse?'var(--batt)':'var(--solar)');
   $('gen').classList.toggle('on',r.gen>.02);
   // battery gauge on box face
-  const soc=st.batt/BATT_CAP, zt=T+.15+1.4*soc;
+  const soc=BATT_CAP>0?st.batt/BATT_CAP:0, zt=T+.15+1.4*soc;
   $('battLvl').setAttribute('points',pts([[12.9,3.15,T+.15],[12.9,4.1,T+.15],[12.9,4.1,zt],[12.9,3.15,zt]]));
   $('battLvl').setAttribute('fill',soc<.25?'var(--load)':'var(--batt)');
   $('battLvl').setAttribute('class',r.charge>.05?'chg':'');
-  setLabel('tBatt','پاتری|'+pct(Math.round(soc*100))+' '+(r.charge>.05?'▲':r.dis>.05?'▼':''),soc<.25?'bad':'');
+  setLabel('tBatt',BATT_CAP>0?'پاتری|'+pct(Math.round(soc*100))+' '+(r.charge>.05?'▲':r.dis>.05?'▼':''):'پاتری|نییە',BATT_CAP>0?(soc<.25?'bad':''):'off');
   // house windows
   const powered=r.unmet<r.L*.4;
   svg.querySelectorAll('.win').forEach(w=>{w.classList.toggle('dark',!powered);w.classList.toggle('lit',powered&&dark>.15);});
@@ -1057,10 +1190,10 @@ function render(){
   else $('next').textContent=st.gridMode==='on'?'کارەبای حکومی ٢٤ کاتژمێر':'کارەبای حکومی بە تەواوی بڕاوە';
   // stat cards
   $('sSol').innerHTML=f1(r.sol)+'<small>kW</small>';
-  $('sSolBar').style.width=(r.sol/SOL_CAP*100).toFixed(1)+'%';
+  $('sSolBar').style.width=(SOL_CAP>0?r.sol/SOL_CAP*100:0).toFixed(1)+'%';
   $('sSolDay').textContent='ئەمڕۆ: '+f1(st.day.solProd)+' kWh';
   $('sLoad').innerHTML=f1(r.L)+'<small>kW</small>';
-  $('sBatt').innerHTML='<span dir="ltr">'+ku(Math.round(soc*100))+'<small>%</small></span>';
+  $('sBatt').innerHTML=BATT_CAP>0?'<span dir="ltr">'+ku(Math.round(soc*100))+'<small>%</small></span>':'نییە';
   $('sBattBar').style.width=(soc*100).toFixed(1)+'%';
   $('sBattBar').style.background=soc<.25?'var(--load)':'var(--batt)';
   $('sBattState').textContent=r.charge>.05?'بارگاوی دەبێت بە '+f1(r.charge)+' kW':r.dis>.05?'خاڵی دەبێتەوە بە '+f1(r.dis)+' kW':'وەستاوە';
@@ -1079,6 +1212,7 @@ function render(){
   $('mix').innerHTML=rows.map(([n,v,c])=>`<div class="r"><span>${n}</span><div class="bar"><span style="width:${(v/tot*100).toFixed(1)}%;background:${c}"></span></div><b>${f1(v)}</b></div>`).join('')+
     (d.unmet>.05?`<div class="mut" style="color:var(--load)">بێ کارەبا: ${f1(d.unmet)} kWh</div>`:'');
   $('time').value=t.toFixed(2);
+  drawTL(); $('tlCur').setAttribute('x1',tx(t)); $('tlCur').setAttribute('x2',tx(t));
   // environmental impact (approximate factors)
   const genCO2=d.gen*1.0, gridCO2=d.grd*0.7, saved=d.solProd*0.85;
   const cmax=Math.max(1,genCO2,gridCO2);
@@ -1121,6 +1255,48 @@ syncPlay();
 $('time').addEventListener('input',e=>{const nt=+e.target.value;
   if(nt<st.t){st.t=nt;const b=st.batt;seed();st.batt=b;} else {while(st.t<nt){const s2=Math.min(.05,nt-st.t);st.t+=s2;integrate(s2);}}
 });
+// ---------- system size ----------
+function setSizes(sol,batt){
+  SOL_CAP=sol; BATT_CAP=batt; $('szSol').value=sol; $('szBatt').value=batt;
+  $('szSolV').textContent=ku(sol)+' kW'; $('szBattV').textContent=batt?ku(batt)+' kWh':'نییە';
+  $('tagSol').textContent=ku(sol)+' kW'; $('tagBatt').textContent=batt?ku(batt)+' kWh':'بێ پاتری';
+  const c=fmtIQD(sysCost()); $('szCost').textContent=sysCost()?c+' دینار':'هیچ'; $('mSys').textContent=c;
+  st.batt=Math.min(st.batt,BATT_CAP); const t0=st.t; seed(); st.t=t0; st.cur=null; TRACE=null;
+  YEAR=null; renderCal();
+}
+['szSol','szBatt'].forEach(id=>$(id).addEventListener('input',()=>setSizes(+$('szSol').value,+$('szBatt').value)));
+
+// ---------- 24-hour timeline ----------
+let TRACE=null,traceKey='';
+function simTrace(){
+  const keep={t:st.t,batt:st.batt,day:st.day,hist:st.hist,slot:st.slot,cur:st.cur},out=[];
+  st.batt=BATT_CAP*.55; st.hist=[]; st.slot=-1;
+  for(let day=0;day<2;day++){ // first day warms the battery up to a normal daily cycle
+    st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0};
+    for(let i=0;i<240;i++){st.t=i*.1;integrate(.1);if(day){const r=st.cur;out.push({t:st.t,sol:r.sol,g:r.g,gen:r.gen,unmet:r.unmet,soc:BATT_CAP>0?st.batt/BATT_CAP:0});}}
+  }
+  Object.assign(st,keep); return out;
+}
+const tx=t=>((24-t)/24*960).toFixed(1); // right to left, like the time slider
+function drawTL(){
+  const k=[st.cloudy,st.gridMode,st.genMode,st.season,st.dusty,SOL_CAP,BATT_CAP].join('|');
+  if(TRACE&&k===traceKey) return; traceKey=k; TRACE=simTrace();
+  const mx=Math.max(1,SOL_CAP);let sun='M'+tx(0)+' 34';
+  TRACE.forEach(o=>{sun+=' L'+tx(o.t)+' '+(34-o.sol/mx*30).toFixed(1);}); sun+=' L'+tx(24)+' 34Z';
+  const blocks=(f,y,h,c)=>{let out='',st0=null;TRACE.forEach((o,i)=>{const on=f(o);if(on&&st0===null)st0=o.t-.1;if((!on||i===TRACE.length-1)&&st0!==null){const e=on?24:o.t-.1;out+=`<rect x="${tx(e)}" y="${y}" width="${(+tx(st0)-+tx(e)).toFixed(1)}" height="${h}" rx="3" fill="${c}"/>`;st0=null;}});return out;};
+  let batt=''; if(BATT_CAP>0){batt='<polyline fill="none" stroke="var(--batt)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="'+TRACE.map(o=>tx(o.t)+','+(146-o.soc*44).toFixed(1)).join(' ')+'"/>';}
+  let grid='';for(let h=0;h<=24;h+=3)grid+=`<line x1="${tx(h)}" x2="${tx(h)}" y1="0" y2="150" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  $('tlData').innerHTML=grid+`<path d="${sun}" fill="color-mix(in srgb,var(--solar) 55%,transparent)" stroke="var(--solar)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`+
+    blocks(o=>o.g,42,20,'var(--grid)')+blocks(o=>o.gen>.02,72,20,'var(--gen)')+blocks(o=>o.unmet>.05,72,20,'var(--load)')+
+    `<rect x="0" y="100" width="960" height="46" fill="none" stroke="var(--line)" vector-effect="non-scaling-stroke"/>`+batt;
+  const genH=TRACE.filter(o=>o.gen>.02).length/10, cutH=TRACE.filter(o=>o.unmet>.05).length/10, gridH=TRACE.filter(o=>o.g).length/10;
+  $('tlSum').textContent='کارەبای حکومی '+ku(Math.round(gridH))+' کاتژمێر، مۆلیدە '+(genH?ku(genH.toFixed(1))+' کاتژمێر':'هیچ')+(cutH?'، بێ کارەبا '+ku(cutH.toFixed(1))+' کاتژمێر':'');
+  $('szNote').textContent=(genH?'مۆلیدە ڕۆژانە نزیکەی '+ku(genH.toFixed(1))+' کاتژمێر کار دەکات':'مۆلیدە پێویست ناکات')+(cutH?'، و '+ku(cutH.toFixed(1))+' کاتژمێر بێ کارەبا':'')+'.';
+}
+$('tlPlot').addEventListener('click',e=>{const r=$('tlPlot').getBoundingClientRect();const t=Math.max(0,Math.min(23.99,(1-(e.clientX-r.left)/r.width)*24));
+  const el=$('time');el.value=t.toFixed(2);el.dispatchEvent(new Event('input',{bubbles:true}));});
+$('tlHours').innerHTML=[0,3,6,9,12,15,18,21,24].map(h=>`<span style="right:${(h/24*100).toFixed(2)}%">${ku(String(h%24).padStart(2,'0'))}</span>`).join('');
+
 // ---------- guided explanation ----------
 const SOLAR=[9,1],GRID=[1,1],GEN=[1,9],HOUSE=[9,9];
 const steps=[
@@ -1156,11 +1332,12 @@ function applyStep(i){
   st.cloudy=!!s.cloudy; st.gridMode=s.grid||'schedule'; st.genMode=s.gen||'auto';
   st.season=s.season||'mild'; st.dusty=!!s.dusty; syncSeg('season',st.season); syncSeg('dust',st.dusty?'dusty':'clean');
   syncSeg('weather',st.cloudy?'cloudy':'clear'); syncSeg('gridMode',st.gridMode); syncSeg('genMode',st.genMode);
-  st.t=s.t; seed(); if(s.batt!==undefined) st.batt=s.batt; st.cur=null;
+  if(SOL_CAP!==5||BATT_CAP!==10) setSizes(5,10);
+  st.t=s.t; seed(); if(s.batt!==undefined) st.batt=Math.min(s.batt,BATT_CAP); st.cur=null;
   st.play=!!s.play; syncPlay();
   setFocus(s.focus);
   $('gNum').textContent=ku(gi+1)+' / '+ku(steps.length);
-  $('gTitle').textContent=s.title; $('gText').textContent=s.text;
+  $('gTitle').textContent=s.title; $('gText').textContent=s.text; linkTerms($('gText'));
   [...dots.children].forEach((b,k)=>{if(k===gi)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
   $('gPrev').disabled=gi===0;
   $('gNext').textContent=gi===steps.length-1?'لە سەرەتاوە ↺':'دواتر ←';
@@ -1173,6 +1350,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight'){e.preventDefault();applyStep(gi-1);}
 });
 applyStep(0);
+['.pvsteps','.pflbl','#compare','#year-co2','.money .note','#tilt','#timeline .note','.side .stat .head'].forEach(q=>document.querySelectorAll(q).forEach(linkTerms));
 
 // ---------- usage calendar (simulated year 2026) ----------
 const CAL_Y=2026;
@@ -1410,6 +1588,60 @@ if(fsvg&&fb){fb.addEventListener('click',()=>{const p=fsvg.classList.toggle('pau
 })();
 </script>
 
+<script>
+// ---------- did you know? ----------
+(function(){
+const KD='٠١٢٣٤٥٦٧٨٩',ku=s=>String(s).replace(/[0-9]/g,d=>KD[d]);
+const F=[
+  'خۆر لە نزیکەی یەک کاتژمێر و نیودا ئەوەندە وزە دەدات بە زەوی کە هەموو خەڵکی جیهان لە ساڵێکدا بەکاری دەهێنن.',
+  'تیشکی خۆر نزیکەی ٨ خولەک و ٢٠ چرکەی پێدەچێت تا لە خۆرەوە دەگاتە زەوی.',
+  'یەکەم خانەی سۆلاری سیلیکۆن لە ساڵی ١٩٥٤ لە ئەمریکا دروست کرا، و تەنها نزیکەی ٦% ی تیشکەکەی دەکرد بە کارەبا. ئێستا پانێڵەکان نزیکەی ٢٠% دەکەن.',
+  'سیلیکۆن، کە خانەکانی سۆلاری لێ دروست دەکرێت، لە لمی کوارتز وەردەگیرێت.',
+  'پانێڵی سۆلار نزیکەی ٢٥ تا ٣٠ ساڵ کار دەکات، و دوای ٢٥ ساڵیش هێشتا نزیکەی ٨٠% ی بەرهەمی خۆی دەدات.',
+  'پانێڵی سۆلار لە هەوای سارددا کاراترە. بۆیە ڕۆژێکی ساماڵی بەهار دەتوانێت لە ڕۆژێکی زۆر گەرمی هاوین باشتر بێت.',
+  'هەولێر زیاتر لە ٣٠٠٠ کاتژمێر خۆری لە ساڵێکدا هەیە، کەچی ئەڵمانیا نزیکەی ١٧٠٠ کاتژمێر. لەگەڵ ئەوەشدا ئەڵمانیا یەکێکە لە گەورەترین بەکارهێنەرانی سۆلار لە ئەوروپا.',
+  'سووتاندنی یەک لیتر دیزڵ لە مۆلیدەدا نزیکەی ٢٫٧ کگم CO₂ دروست دەکات.',
+  'ئێستا کارەبای سۆلار لە زۆربەی وڵاتانی جیهان هەرزانترین ڕێگەی دروستکردنی کارەبای نوێیە.',
+  'وێستگەی مانگی دەستکرد و ڕۆبۆتەکانی سەر مەریخ بە پانێڵی سۆلار کار دەکەن.'
+];
+let i=Math.floor(Math.random()*F.length);
+const show=()=>{document.getElementById('factText').textContent=F[i];document.getElementById('factNum').textContent=ku(i+1)+' لە '+ku(F.length);};
+document.getElementById('factNext').addEventListener('click',()=>{i=(i+1)%F.length;show();});
+show();
+})();
+</script>
+<script>
+// ---------- panel direction and tilt ----------
+(function(){
+const $=id=>document.getElementById(id),KD='٠١٢٣٤٥٦٧٨٩',ku=s=>String(s).replace(/[0-9]/g,d=>KD[d]);
+// yearly output for Erbil relative to the best setting, by tilt (every 10°), rough estimates
+const YS=[88,94,98,100,99,95,88,79,69,58],YN=[88,80,71,62,52,43,35,28,22,17];
+const st={tilt:30,dir:'s',elev:54};
+const lerp=(a,t)=>{const i=Math.min(8,Math.floor(t/10)),f=t/10-i;return a[i]+(a[i+1]-a[i])*f;};
+function seg(id,fn){const g=$(id);g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));fn(b.dataset.v);draw();});}
+seg('tDir',v=>st.dir=v); seg('tSeason',v=>st.elev=+v);
+$('tTilt').addEventListener('input',e=>{st.tilt=+e.target.value;draw();});
+function draw(){
+  const th=st.tilt*Math.PI/180,c=[300,150],L=95,sgn=st.dir==='s'?1:-1;
+  const u=[Math.cos(th),sgn*Math.sin(th)],n=[sgn*Math.sin(th),-Math.cos(th)];
+  const a=[c[0]-u[0]*L,c[1]-u[1]*L],b=[c[0]+u[0]*L,c[1]+u[1]*L];
+  const e=st.elev*Math.PI/180,sd=[Math.cos(e),-Math.sin(e)],R=Math.min(220,(c[1]-26)/Math.sin(e)),sun=[c[0]+sd[0]*R,c[1]+sd[1]*R];
+  const f=v=>v.toFixed(1);
+  $('tPanel').innerHTML=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(a[0])}" y2="210" stroke="var(--stroke)" stroke-width="4"/><line x1="${f(b[0])}" y1="${f(b[1])}" x2="${f(b[0])}" y2="210" stroke="var(--stroke)" stroke-width="4"/>`+
+    `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="var(--stroke)" stroke-width="13" stroke-linecap="round"/><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#3a62d6" stroke-width="9" stroke-linecap="round"/>`+
+    `<line x1="${f(c[0])}" y1="${f(c[1])}" x2="${f(c[0]+n[0]*70)}" y2="${f(c[1]+n[1]*70)}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 5"/>`;
+  $('tSun').setAttribute('transform',`translate(${f(sun[0])},${f(sun[1])})`);
+  let rays='';[-55,0,55].forEach(k=>{const p=[c[0]+u[0]*k,c[1]+u[1]*k],q=[p[0]+sd[0]*(R-28),p[1]+sd[1]*(R-28)];rays+=`<line class="tray" x1="${f(q[0])}" y1="${f(q[1])}" x2="${f(p[0])}" y2="${f(p[1])}"/>`;});
+  $('tRays').innerHTML=rays;
+  // angle between the sun and the panel's facing direction at noon
+  const inc=Math.abs((90-st.elev)-sgn*st.tilt), now=Math.max(0,Math.round(Math.cos(inc*Math.PI/180)*100));
+  const yr=Math.round(lerp(st.dir==='s'?YS:YN,st.tilt)), best=90-st.elev;
+  $('tTiltV').textContent=ku(st.tilt)+'°'; $('tNow').textContent='⁦'+ku(now)+'%⁩'; $('tYear').textContent='⁦'+ku(yr)+'%⁩';
+  $('tMsg').textContent=(inc<=5?'تیشکی خۆر ڕاست و ستوونی لە پانێڵ دەدات. ':'')+'باشترین لاری بۆ ئەم وەرزە نزیکەی '+ku(best)+'° ە، و بۆ هەموو ساڵ نزیکەی ٣٠°.'+(st.dir==='n'?' ڕووی باکوور بەرهەم زۆر کەم دەکاتەوە.':'');
+}
+draw();
+})();
+</script>
 <script>
 // ---------- light / dark switch and print ----------
 (function(){
