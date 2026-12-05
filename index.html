@@ -930,19 +930,26 @@ s+=box(6.5,6.5,0,1,1,.9,'#d7dbe0','#b3b9c1','#959ca6');
 {const a=P(7.5,7.1,.35);s+=`<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="3" fill="#57e07f" stroke="var(--stroke)" stroke-width="1"/>`;}
 
 // SOLAR tile (9,1)
+function row(x0,x1,yB,yF,zB,zF,n){
+  let r='';
+  for(const x of [x0+.2,x1-.2]){r+=line([x,yF,T],[x,yF,zF]);r+=line([x,yB,T],[x,yB,zB]);}
+  r+=`<polygon class="panel" points="${pts([[x0,yB,zB],[x1,yB,zB],[x1,yF,zF],[x0,yF,zF]])}"/>`;
+  for(let i=1;i<n;i++){const x=x0+(x1-x0)*i/n;r+=line([x,yB,zB],[x,yF,zF],'pdiv');}
+  r+=line([x0,(yB+yF)/2,(zB+zF)/2],[x1,(yB+yF)/2,(zB+zF)/2],'pdiv');
+  return r;
+}
+// one module is about 0.83 kW: up to 3 rows of 4 modules, back rows drawn first
+function solarRows(kw){
+  const mods=Math.round(kw*1.2);if(!mods)return '';
+  const rows=Math.ceil(mods/4),per=Math.ceil(mods/rows),W=.65,Ys=[[1.25,2.05],[2.4,3.2],[3.55,4.35]];
+  let r='',left=mods;
+  for(let i=0;i<rows;i++){const n=Math.min(per,left),[yB,yF]=Ys[rows===1?1:rows===2?i*2:i];r+=row(9.4,9.4+n*W,yB,yF,T+.95,T+.35,n);left-=n;}
+  return r;
+}
 s+=tile(9,1);
 (function(){
   let o='';
-  function row(x0,x1,yB,yF,zB,zF,n){
-    let r='';
-    for(const x of [x0+.25,x1-.25]){r+=line([x,yF,T],[x,yF,zF]);r+=line([x,yB,T],[x,yB,zB]);}
-    r+=`<polygon class="panel" points="${pts([[x0,yB,zB],[x1,yB,zB],[x1,yF,zF],[x0,yF,zF]])}"/>`;
-    for(let i=1;i<n;i++){const x=x0+(x1-x0)*i/n;r+=line([x,yB,zB],[x,yF,zF],'pdiv');}
-    r+=line([x0,(yB+yF)/2,(zB+zF)/2],[x1,(yB+yF)/2,(zB+zF)/2],'pdiv');
-    return r;
-  }
-  o+=row(9.4,12.0,1.4,2.4,T+1.05,T+.35,3);
-  o+=row(9.4,12.0,3.1,4.1,T+1.05,T+.35,3);
+  o+='<g id="solarRows">'+solarRows(5)+'</g>';
   // inverter + battery
   o+=box(12.25,1.6,T,.5,.7,.8,'#eef0f2','#cfd4da','#b7bec6');
   // battery: tall cabinet with a live level gauge on its face
@@ -1257,7 +1264,7 @@ $('time').addEventListener('input',e=>{const nt=+e.target.value;
 });
 // ---------- system size ----------
 function setSizes(sol,batt){
-  SOL_CAP=sol; BATT_CAP=batt; $('szSol').value=sol; $('szBatt').value=batt;
+  SOL_CAP=sol; BATT_CAP=batt; $('solarRows').innerHTML=solarRows(sol); $('szSol').value=sol; $('szBatt').value=batt;
   $('szSolV').textContent=ku(sol)+' kW'; $('szBattV').textContent=batt?ku(batt)+' kWh':'نییە';
   $('tagSol').textContent=ku(sol)+' kW'; $('tagBatt').textContent=batt?ku(batt)+' kWh':'بێ پاتری';
   const c=fmtIQD(sysCost()); $('szCost').textContent=sysCost()?c+' دینار':'هیچ'; $('mSys').textContent=c;
