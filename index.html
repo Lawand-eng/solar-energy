@@ -436,6 +436,51 @@ body.present .tl{display:none}
 /* did you know */
 .fact p{margin:2px 0;font-size:14.5px;line-height:1.85}
 @media print{.sizes input,.fact,#tilt,.gloss,#tlCur{display:none!important}.term{text-decoration:none}}
+/* appliances */
+.appls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ap{font:inherit;display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;text-align:right;padding:6px 8px;border-radius:9px;border:1.5px solid var(--stroke);background:var(--chip);color:#25241f;cursor:pointer;font-size:13px;font-weight:600;min-width:0}
+.ap b{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ap .an{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap[aria-pressed="false"]{background:transparent;color:var(--muted);border-style:dashed;border-color:var(--line)}
+.ap[aria-pressed="false"] .ai{filter:grayscale(1);opacity:.5}
+.ap[aria-pressed="false"] .an,.ap[aria-pressed="false"] b{text-decoration:line-through}
+.ap:focus-visible{outline:2px solid var(--grid);outline-offset:2px}
+/* side by side */
+.cmpnow,.chal{padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cmpnow h2,.chal h2{font-family:var(--f-display);font-size:18px;margin:0;line-height:1.6}
+.cmpcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmpcol{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
+.cmpcol.with{border-color:var(--batt);background:color-mix(in srgb,var(--batt) 7%,var(--card))}
+.cmpcol.without{border-color:var(--gen);background:color-mix(in srgb,var(--gen) 7%,var(--card))}
+.cmphead{display:flex;align-items:center;gap:10px}
+.cmphead h3{margin:0;font-family:var(--f-display);font-size:17px}
+.mh{width:84px;flex:none}.mh svg{display:block;width:100%;height:auto}
+.without .mh .pv{display:none}
+.mh .smk circle{fill:#8f8b82;opacity:0}
+.mh.genon .smk circle{animation:mhpuff 2s ease-out infinite}
+.mh.genon .smk circle:nth-child(2){animation-delay:.66s}.mh.genon .smk circle:nth-child(3){animation-delay:1.33s}
+@keyframes mhpuff{0%{opacity:.8;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(-6px,-20px) scale(1.8)}}
+.mh .smk circle{transform-box:fill-box;transform-origin:center}
+.mh.dark .w{fill:#3b3f4a}
+.cmpcol dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0;font-size:14px}
+.cmpcol dt{color:var(--muted);font-weight:600}.cmpcol dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.cmpdiff{margin:0;font-weight:700;color:var(--batt)}
+@media (max-width:640px){.cmpcols{grid-template-columns:1fr}}
+/* challenge */
+.chal p{margin:0;max-width:80ch}
+.chstatus{font-weight:700;padding:8px 12px;border-radius:10px;border:1.5px dashed var(--line)}
+.chstatus.ok{border-style:solid;border-color:var(--batt);background:color-mix(in srgb,var(--batt) 12%,var(--card))}
+.chstatus.bad{border-style:solid;border-color:var(--gen);background:color-mix(in srgb,var(--gen) 10%,var(--card))}
+/* QR */
+.qrmodal{position:fixed;inset:0;z-index:80;background:rgba(10,12,20,.72);display:grid;place-items:center;padding:16px}
+.qrmodal[hidden]{display:none}
+.qrbox{background:#fff;color:#1d1c1a;border-radius:18px;padding:22px 26px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%}
+.qrbox h2{font-family:var(--f-display);margin:0;font-size:22px}
+.qrbox p{margin:0;font-weight:700;font-size:18px}
+.qrbig img,.qrbig canvas,.qrprint img,.qrprint canvas{display:block;max-width:100%;height:auto}
+.qrprint{display:none}
+body.present .cmpnow,body.present .chal{display:none}
+@media print{.chal,.qrmodal{display:none!important}.qrprint{display:block;margin:6px auto}}
 /* credit footer */
 .credit{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 16px 34px;border-top:1.5px dashed var(--line);margin-top:6px}
 .credit svg{width:34px;height:34px;fill:none;stroke:var(--solar);stroke-width:2;stroke-linecap:round}
@@ -450,6 +495,7 @@ body.present .credit{display:none}
     <div class="tools">
       <button class="btn tbtn" id="themeBtn" type="button" aria-pressed="false"></button>
       <button class="btn tbtn" id="printBtn" type="button">🖨 چاپکردن</button>
+      <button class="btn tbtn" id="qrBtn" type="button">📱 QR</button>
     </div>
     <div>
       <p class="eyebrow">وانەی ژینگە، شەرحکردن بۆ قوتابیان</p>
@@ -596,6 +642,11 @@ body.present .credit{display:none}
     </div>
   </section>
 
+  <section class="stat card appl" aria-label="ئامێرەکانی ماڵ">
+    <div class="head"><span class="lbl">ئامێرەکانی ماڵ: کلیک بکە بۆ کوژاندنەوە</span><span class="tag" style="background:#ffd3cc" id="applTot">—</span></div>
+    <div class="appls" id="appls"></div>
+  </section>
+
   <section class="stat card fact" aria-label="دەزانیت؟">
     <div class="head"><span class="lbl">💡 دەزانیت؟</span><button class="btn tbtn" id="factNext" type="button">دانەیەکی تر ←</button></div>
     <p id="factText"></p>
@@ -614,6 +665,40 @@ body.present .credit{display:none}
   </section>
   </aside>
   </div>
+
+  <section class="cmpnow card" id="side-by-side" aria-labelledby="cmpTitle">
+    <div class="calhead"><h2 id="cmpTitle">هەمان ماڵ، لەگەڵ سۆلار و بێ سۆلار</h2><span class="mut">هەمان کات، هەمان ڕۆژ، هەمان ئامێرەکان</span></div>
+    <div class="cmpcols">
+      <div class="cmpcol with">
+        <div class="cmphead"><div class="mh" id="cwPic"><svg viewBox="0 0 80 56" aria-hidden="true"><g class="smk"><circle cx="66" cy="20" r="4"/><circle cx="66" cy="20" r="4"/><circle cx="66" cy="20" r="4"/></g><rect x="58" y="30" width="18" height="14" rx="2" fill="#f2c230" stroke="var(--stroke)" stroke-width="1.5"/><rect x="64" y="24" width="3" height="6" fill="var(--stroke)"/><path d="M8 26 28 10 48 26" fill="#d4473a" stroke="var(--stroke)" stroke-width="1.5" stroke-linejoin="round"/><rect x="12" y="26" width="32" height="20" fill="#f7f4ec" stroke="var(--stroke)" stroke-width="1.5"/><rect class="w" x="17" y="31" width="9" height="7" fill="#ffd65a" stroke="var(--stroke)"/><rect x="31" y="34" width="8" height="12" fill="#9c6c3d" stroke="var(--stroke)"/><g class="pv"><path d="M14 20 26 11 34 17 22 26z" fill="#3a62d6" stroke="var(--stroke)" stroke-width="1.2"/></g><rect x="0" y="46" width="80" height="10" fill="var(--grass)"/></svg></div><h3>لەگەڵ سۆلار</h3></div>
+        <dl>
+          <dt>ئێستا کارەبا لە</dt><dd id="cwSrc">—</dd>
+          <dt>مۆلیدە</dt><dd id="cwGen">—</dd>
+          <dt>ئەمڕۆ تا ئێستا</dt><dd id="cwKwh">—</dd>
+          <dt>پارەی ئەمڕۆ</dt><dd id="cwCost">—</dd>
+          <dt>CO₂ ی ئەمڕۆ</dt><dd id="cwCo2">—</dd>
+        </dl>
+      </div>
+      <div class="cmpcol without">
+        <div class="cmphead"><div class="mh" id="cnPic"><svg viewBox="0 0 80 56" aria-hidden="true"><g class="smk"><circle cx="66" cy="20" r="4"/><circle cx="66" cy="20" r="4"/><circle cx="66" cy="20" r="4"/></g><rect x="58" y="30" width="18" height="14" rx="2" fill="#f2c230" stroke="var(--stroke)" stroke-width="1.5"/><rect x="64" y="24" width="3" height="6" fill="var(--stroke)"/><path d="M8 26 28 10 48 26" fill="#d4473a" stroke="var(--stroke)" stroke-width="1.5" stroke-linejoin="round"/><rect x="12" y="26" width="32" height="20" fill="#f7f4ec" stroke="var(--stroke)" stroke-width="1.5"/><rect class="w" x="17" y="31" width="9" height="7" fill="#ffd65a" stroke="var(--stroke)"/><rect x="31" y="34" width="8" height="12" fill="#9c6c3d" stroke="var(--stroke)"/><g class="pv"><path d="M14 20 26 11 34 17 22 26z" fill="#3a62d6" stroke="var(--stroke)" stroke-width="1.2"/></g><rect x="0" y="46" width="80" height="10" fill="var(--grass)"/></svg></div><h3>بێ سۆلار</h3></div>
+        <dl>
+          <dt>ئێستا کارەبا لە</dt><dd id="cnSrc">—</dd>
+          <dt>مۆلیدە</dt><dd id="cnGen">—</dd>
+          <dt>ئەمڕۆ تا ئێستا</dt><dd id="cnKwh">—</dd>
+          <dt>پارەی ئەمڕۆ</dt><dd id="cnCost">—</dd>
+          <dt>CO₂ ی ئەمڕۆ</dt><dd id="cnCo2">—</dd>
+        </dl>
+      </div>
+    </div>
+    <p class="cmpdiff" id="cmpDiff"></p>
+  </section>
+
+  <section class="chal card" id="challenge" aria-labelledby="chTitle">
+    <div class="calhead"><h2 id="chTitle">🏆 تەحەددا</h2><button class="btn" id="chStart" type="button">دەست پێبکە</button></div>
+    <p>سیستەمێک دروست بکە کە لە ڕۆژێکی ساماڵی زستاندا مۆلیدە هەرگیز کار نەکات و ماڵەکە هەرگیز بێ کارەبا نەمێنێت، بە <b>کەمترین پارە</b>. سلایدەرەکانی «قەبارەی سیستەم» بگۆڕە، و دەتوانیت هەندێک ئامێر بکوژێنیتەوە. یاسا: سەلاجە و گڵۆپەکان دەبێت هەڵکرابن.</p>
+    <div class="chstatus" id="chStatus">کلیک لە «دەست پێبکە» بکە.</div>
+    <div class="mut" id="chBest"></div>
+  </section>
 
   <section class="tl card" id="timeline" aria-labelledby="tlTitle">
     <div class="calhead"><h2 id="tlTitle">ڕۆژەکە بە کورتی (٢٤ کاتژمێر)</h2><span class="mut" id="tlSum"></span></div>
@@ -809,6 +894,7 @@ body.present .credit{display:none}
   <footer class="credit">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
     <p>ئەم پەڕەیە دروستکراوە لەلایەن<br><b>لەوەند کامەران ابراهیم</b></p>
+    <div class="qrprint" id="qrPrint" aria-hidden="true"></div>
     <small>پرۆجێکتی وانەی ژینگە، وزەی خۆر بۆ ماڵەکانی کوردستان، ٢٠٢٦</small>
   </footer>
 </main>
@@ -1042,15 +1128,30 @@ addEventListener('resize',placeLabels);addEventListener('load',placeLabels);requ
 let SOL_CAP=5, BATT_CAP=10; const BATT_P=3, GEN_CAP=4, MIN_SOC=.2, GEN_START=.5;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const st={t:9.5,play:true,speed:1,gridMode:'schedule',genMode:'auto',cloudy:false,season:'mild',dusty:false,batt:6.2,
-  day:{solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0},hist:[],slot:-1,cur:null};
+  day:{solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0},dayNo:{grd:0,gen:0,unmet:0},curNo:null,hist:[],slot:-1,cur:null};
 const gauss=(t,m,w)=>Math.exp(-((t-m)**2)/(2*w*w));
 // a typical home: about 22–24 kWh a day (≈ 700 kWh a month)
 const loadAt=t=>.7*(.55+1.1*gauss(t,7.5,1)+1.5*gauss(t,14,2.2)+2.2*gauss(t,20.5,1.8)+2.2*gauss(t+24,20.5,1.8));
 // seasons: day length, how strong the sun is, heat losses in the panels, and extra load (coolers in summer, heaters in winter)
-const SEAS={mild:{rise:6,len:13,peak:1,heat:1,load:1},summer:{rise:5.2,len:14.4,peak:1,heat:.87,load:1.4},winter:{rise:7,len:10.2,peak:.62,heat:1,load:1.3}};
+const SEAS={mild:{rise:6,len:13,peak:1,heat:1,split:1},summer:{rise:5.2,len:14.4,peak:1,heat:.87,split:2.16},winter:{rise:7,len:10.2,peak:.62,heat:1,split:1.87}};
 const DUST=.75; // dusty panels lose about a quarter of their output
 const sunAt=t=>{const z=SEAS[st.season];return Math.max(0,Math.sin(Math.PI*(t-z.rise)/z.len));};
-const loadNow=t=>loadAt(t)*SEAS[st.season].load;
+// the home's load, built from its appliances (with everything on it equals loadAt; the split unit works harder in summer and winter)
+const APPL=[
+  {id:'fridge',n:'سەلاجە',i:'🧊',c:[.2,0,0,0]},
+  {id:'split',n:'سپلیت',i:'❄️',c:[0,0,1.05,.54]},
+  {id:'water',n:'ئاوگەرمکەر',i:'🚿',c:[0,.77,0,0]},
+  {id:'wash',n:'غەسالە و ئوتو',i:'🧺',c:[0,0,0,.4]},
+  {id:'lights',n:'گڵۆپەکان',i:'💡',c:[0,0,0,.35]},
+  {id:'tv',n:'تەلەفزیۆن',i:'📺',c:[0,0,0,.25]},
+  {id:'small',n:'ڕاوتەر و شەحن',i:'🔌',c:[.185,0,0,0]}];
+const APON={};APPL.forEach(a=>APON[a.id]=true);
+const APINT=[24,2.5066,5.5146,4.5119]; // area under each daily shape, in hours
+const applMul=a=>a.id==='split'?SEAS[st.season].split:1;
+const applDay=a=>a.c.reduce((s,c,i)=>s+c*APINT[i],0)*applMul(a);
+const loadNow=t=>{const k=[1,gauss(t,7.5,1),gauss(t,14,2.2),gauss(t,20.5,1.8)+gauss(t+24,20.5,1.8)];let L=0;
+  for(const a of APPL)if(APON[a.id])L+=(a.c[0]*k[0]+a.c[1]*k[1]+a.c[2]*k[2]+a.c[3]*k[3])*applMul(a);return L;};
+const applKey=()=>APPL.map(a=>APON[a.id]?1:0).join('');
 const gridOn=t=>st.gridMode==='on'?true:st.gridMode==='off'?false:Math.floor(t/4)%2===0;
 
 // Seed today's history up to the start time so the chart isn't empty
@@ -1077,6 +1178,8 @@ function integrate(dt){
   st.batt=Math.min(BATT_CAP,Math.max(0,st.batt+(r.charge-r.dis)*dt));
   const d=st.day;
   d.solProd+=r.sol*dt; d.sol+=r.sUse*dt; d.bat+=r.dis*dt; d.grd+=r.gridLoad*dt; d.gen+=r.gen*dt; d.unmet+=r.unmet*dt;
+  // the same home at the same moment without solar or battery (stateless, so it can run beside the real one)
+  if(!noSolar){noSolar=true;const q=compute(st.t,dt);noSolar=false;const n=st.dayNo;n.grd+=q.gridLoad*dt;n.gen+=q.gen*dt;n.unmet+=q.unmet*dt;st.curNo=q;}
   const slot=Math.floor(st.t*4);
   if(slot!==st.slot){st.slot=slot;st.hist[slot]={l:r.L,s:r.sol};}
   st.cur=r;
@@ -1091,15 +1194,15 @@ const sysCost=()=>SOL_CAP*1e6+BATT_CAP*4e5;
 let noSolar=false;
 const moneyCache={};
 function simDay(withSolar){
-  const keep={t:st.t,batt:st.batt,day:st.day,hist:st.hist,slot:st.slot,cur:st.cur};
-  noSolar=!withSolar; st.batt=withSolar?BATT_CAP*.55:0; st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0}; st.hist=[]; st.slot=-1;
+  const keep={t:st.t,batt:st.batt,day:st.day,dayNo:st.dayNo,curNo:st.curNo,hist:st.hist,slot:st.slot,cur:st.cur};
+  noSolar=!withSolar; st.batt=withSolar?BATT_CAP*.55:0; st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0};st.dayNo={grd:0,gen:0,unmet:0}; st.hist=[]; st.slot=-1;
   for(st.t=0;st.t<24;st.t+=.05) integrate(.05);
   const d=st.day; noSolar=false; Object.assign(st,keep);
   return (tierCost(d.grd*30)+(d.gen+(withSolar?0:d.unmet))*30*PRICE_GEN)/30;
 }
 const fmtIQD=n=>n>=1e6?ku((n/1e6).toFixed(1))+' ملیۆن':ku(Math.round(n/1000))+' هەزار';
 function renderMoney(){
-  const key=[st.cloudy,st.gridMode,st.genMode,st.season,st.dusty,SOL_CAP,BATT_CAP].join('|');
+  const key=[st.cloudy,st.gridMode,st.genMode,st.season,st.dusty,SOL_CAP,BATT_CAP,applKey()].join('|');
   let m=moneyCache[key];
   if(!m){const a=simDay(false)*30,b=simDay(true)*30;m=moneyCache[key]={no:a,sol:b};}
   const save=Math.max(0,m.no-m.sol), mx=Math.max(1,m.no,m.sol);
@@ -1109,7 +1212,7 @@ function renderMoney(){
   $('mPay').textContent=save>0?'سیستەمەکە لە نزیکەی '+ku((sysCost()/(save*12)).toFixed(1))+' ساڵدا پارەی خۆی دەداتەوە'+(st.cloudy?' (ئەگەر هەموو ڕۆژێک هەوراوی بێت)':''):'—';
 }
 function seed(){
-  st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0};st.hist=[];st.slot=-1;
+  st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0};st.dayNo={grd:0,gen:0,unmet:0};st.hist=[];st.slot=-1;
   const end=st.t; let b=st.batt; st.batt=BATT_CAP*.55;
   for(st.t=0;st.t<end;st.t+=.05) integrate(.05);
   st.t=end; if(b===undefined) b=st.batt;
@@ -1219,7 +1322,7 @@ function render(){
   $('mix').innerHTML=rows.map(([n,v,c])=>`<div class="r"><span>${n}</span><div class="bar"><span style="width:${(v/tot*100).toFixed(1)}%;background:${c}"></span></div><b>${f1(v)}</b></div>`).join('')+
     (d.unmet>.05?`<div class="mut" style="color:var(--load)">بێ کارەبا: ${f1(d.unmet)} kWh</div>`:'');
   $('time').value=t.toFixed(2);
-  drawTL(); $('tlCur').setAttribute('x1',tx(t)); $('tlCur').setAttribute('x2',tx(t));
+  drawTL(); $('tlCur').setAttribute('x1',tx(t)); $('tlCur').setAttribute('x2',tx(t)); renderCompare(r);
   // environmental impact (approximate factors)
   const genCO2=d.gen*1.0, gridCO2=d.grd*0.7, saved=d.solProd*0.85;
   const cmax=Math.max(1,genCO2,gridCO2);
@@ -1238,7 +1341,7 @@ function frame(now){
   if(st.play){
     let dt=dtReal*st.speed; // sim hours
     while(dt>0){const step=Math.min(dt,.05);st.t+=step;
-      if(st.t>=24){st.t-=24;st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0};st.hist=[];st.slot=-1;}
+      if(st.t>=24){st.t-=24;st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0};st.dayNo={grd:0,gen:0,unmet:0};st.hist=[];st.slot=-1;}
       integrate(step);dt-=step;}
   }else st.cur=compute(st.t,0.05);
   render();
@@ -1253,7 +1356,7 @@ seg('speed',v=>st.speed=+v);
 seg('gridMode',v=>st.gridMode=v);
 seg('genMode',v=>st.genMode=v);
 seg('weather',v=>st.cloudy=v==='cloudy');
-seg('season',v=>{st.season=v;seed();st.cur=null;});
+seg('season',v=>{st.season=v;seed();st.cur=null;renderAppl();});
 seg('dust',v=>st.dusty=v==='dusty');
 const playBtn=$('play');
 const syncPlay=()=>playBtn.textContent=st.play?'❚❚ وەستان':'▶ لێدان';
@@ -1269,24 +1372,74 @@ function setSizes(sol,batt){
   $('tagSol').textContent=ku(sol)+' kW'; $('tagBatt').textContent=batt?ku(batt)+' kWh':'بێ پاتری';
   const c=fmtIQD(sysCost()); $('szCost').textContent=sysCost()?c+' دینار':'هیچ'; $('mSys').textContent=c;
   st.batt=Math.min(st.batt,BATT_CAP); const t0=st.t; seed(); st.t=t0; st.cur=null; TRACE=null;
-  YEAR=null; renderCal();
+  YEAR=null; renderCal(); checkChallenge();
 }
 ['szSol','szBatt'].forEach(id=>$(id).addEventListener('input',()=>setSizes(+$('szSol').value,+$('szBatt').value)));
+
+// ---------- home appliances ----------
+function renderAppl(){
+  const sea=st.season;let tot=0;
+  $('appls').innerHTML=APPL.map(a=>{const kwh=applDay(a);if(APON[a.id])tot+=kwh;
+    const nm=a.id==='split'?(sea==='winter'?'سپلیت (گەرمکردنەوە)':sea==='summer'?'سپلیت (فێنککردنەوە)':'سپلیت'):a.n, ic=a.id==='split'&&sea==='winter'?'🔥':a.i;
+    return `<button type="button" class="ap" data-id="${a.id}" aria-pressed="${APON[a.id]}"><span class="ai">${ic}</span><span class="an">${nm}</span><b>${f1(kwh)} kWh</b></button>`;}).join('');
+  $('applTot').textContent=f1(tot)+' kWh لە ڕۆژێکدا';
+}
+$('appls').addEventListener('click',e=>{const b=e.target.closest('.ap');if(!b)return;APON[b.dataset.id]=!APON[b.dataset.id];
+  const t0=st.t;seed();st.t=t0;st.cur=null;renderAppl();checkChallenge();});
+renderAppl();
+
+// ---------- challenge ----------
+let chOn=false;
+const chBestGet=()=>{try{return +localStorage.getItem('chBest')||0;}catch(e){return 0;}};
+function chEval(){
+  const keep={season:st.season,cloudy:st.cloudy,gridMode:st.gridMode,genMode:st.genMode};
+  Object.assign(st,{season:'winter',cloudy:false,gridMode:'schedule',genMode:'auto'});
+  const tr=simTrace(); Object.assign(st,keep);
+  return {genH:tr.filter(o=>o.gen>.02).length/10,cutH:tr.filter(o=>o.unmet>.05).length/10};
+}
+function checkChallenge(){
+  if(!chOn)return; const el=$('chStatus');
+  if(!APON.fridge||!APON.lights){el.className='chstatus bad';el.textContent='✗ سەلاجە و گڵۆپەکان دەبێت هەڵکرابن، ئەمە یاساکەیە.';return;}
+  if(SOL_CAP<1){el.className='chstatus bad';el.textContent='✗ دەبێت لانی کەم ١ kW سۆلار هەبێت.';return;}
+  const r=chEval(), cost=sysCost();
+  if(r.genH===0&&r.cutH===0){
+    let best=chBestGet(),rec=!best||cost<best; if(rec){try{localStorage.setItem('chBest',cost);}catch(e){} best=cost;}
+    el.className='chstatus ok';el.textContent='✔ سەرکەوتوو بوویت! مۆلیدە هەرگیز کار ناکات. نرخی سیستەمەکەت '+fmtIQD(cost)+' دینارە.'+(rec?' 🎉 ئەمە باشترین ئەنجامتە!':'');
+  }else{el.className='chstatus bad';el.textContent='✗ هێشتا نا: مۆلیدە '+ku(r.genH.toFixed(1))+' کاتژمێر کار دەکات'+(r.cutH?' و '+ku(r.cutH.toFixed(1))+' کاتژمێر بێ کارەبا':'')+'. نرخی ئێستا: '+fmtIQD(cost)+' دینار.';}
+  const b=chBestGet(); $('chBest').textContent=b?'باشترین ئەنجامی تۆ: '+fmtIQD(b)+' دینار':'';
+}
+$('chStart').addEventListener('click',()=>{chOn=true;$('chStart').textContent='↺ دووبارە';
+  st.season='winter';st.cloudy=false;st.gridMode='schedule';st.genMode='auto';syncSeg('season','winter');syncSeg('weather','clear');syncSeg('gridMode','schedule');syncSeg('genMode','auto');
+  const t0=st.t;seed();st.t=t0;st.cur=null;renderAppl();checkChallenge();$('sim').scrollIntoView({behavior:'smooth',block:'start'});});
+{const b=chBestGet();if(b)$('chBest').textContent='باشترین ئەنجامی تۆ: '+fmtIQD(b)+' دینار';}
+
+// ---------- with and without solar, side by side ----------
+const srcTxt=r=>{const p=[];if(r.sUse>.05)p.push('سۆلار');if(r.dis>.05)p.push('پاتری');if(r.gridLoad>.05)p.push('حکومی');if(r.gen>.02)p.push('مۆلیدە');if(r.unmet>.05)p.push('بێ کارەبا!');return p.join('، ')||'—';};
+const dayCost=d=>tierCost(d.grd*30)/30+d.gen*PRICE_GEN;
+function renderCompare(r){
+  const q=st.curNo; if(!q)return; const a=st.day,b=st.dayNo;
+  const ca=dayCost(a),cb=dayCost(b),ea=a.grd*.7+a.gen,eb=b.grd*.7+b.gen;
+  const fill=(k,rr,d,c,e)=>{$(k+'Src').textContent=srcTxt(rr);$(k+'Gen').textContent=rr.gen>.02?'کار دەکات 💨':'کوژاوە';
+    $(k+'Kwh').textContent='حکومی '+f1(d.grd)+'، مۆلیدە '+f1(d.gen)+' kWh';$(k+'Cost').textContent=ku(Math.round(c/250)*250)+' دینار';$(k+'Co2').textContent=f1(e)+' کگم';
+    $(k+'Pic').classList.toggle('genon',rr.gen>.02);$(k+'Pic').classList.toggle('dark',rr.unmet>.05);};
+  fill('cw',r,a,ca,ea); fill('cn',q,b,cb,eb);
+  $('cmpDiff').textContent=cb-ca>1||eb-ea>.05?'سۆلار ئەمڕۆ تا ئێستا نزیکەی '+ku(Math.round((cb-ca)/250)*250)+' دینار و '+f1(Math.max(0,eb-ea))+' کگم CO₂ ی پاشەکەوت کردووە.':'هێشتا جیاوازییەکی ئەوتۆ نییە.';
+}
 
 // ---------- 24-hour timeline ----------
 let TRACE=null,traceKey='';
 function simTrace(){
-  const keep={t:st.t,batt:st.batt,day:st.day,hist:st.hist,slot:st.slot,cur:st.cur},out=[];
+  const keep={t:st.t,batt:st.batt,day:st.day,dayNo:st.dayNo,curNo:st.curNo,hist:st.hist,slot:st.slot,cur:st.cur},out=[];
   st.batt=BATT_CAP*.55; st.hist=[]; st.slot=-1;
   for(let day=0;day<2;day++){ // first day warms the battery up to a normal daily cycle
-    st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0};
+    st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0};st.dayNo={grd:0,gen:0,unmet:0};
     for(let i=0;i<240;i++){st.t=i*.1;integrate(.1);if(day){const r=st.cur;out.push({t:st.t,sol:r.sol,g:r.g,gen:r.gen,unmet:r.unmet,soc:BATT_CAP>0?st.batt/BATT_CAP:0});}}
   }
   Object.assign(st,keep); return out;
 }
 const tx=t=>((24-t)/24*960).toFixed(1); // right to left, like the time slider
 function drawTL(){
-  const k=[st.cloudy,st.gridMode,st.genMode,st.season,st.dusty,SOL_CAP,BATT_CAP].join('|');
+  const k=[st.cloudy,st.gridMode,st.genMode,st.season,st.dusty,SOL_CAP,BATT_CAP,applKey()].join('|');
   if(TRACE&&k===traceKey) return; traceKey=k; TRACE=simTrace();
   const mx=Math.max(1,SOL_CAP);let sun='M'+tx(0)+' 34';
   TRACE.forEach(o=>{sun+=' L'+tx(o.t)+' '+(34-o.sol/mx*30).toFixed(1);}); sun+=' L'+tx(24)+' 34Z';
@@ -1647,6 +1800,29 @@ function draw(){
   $('tMsg').textContent=(inc<=5?'تیشکی خۆر ڕاست و ستوونی لە پانێڵ دەدات. ':'')+'باشترین لاری بۆ ئەم وەرزە نزیکەی ⁦'+ku(best)+'°⁩، و بۆ هەموو ساڵ نزیکەی ⁦٣٠°⁩.'+(st.dir==='n'?' ڕووی باکوور بەرهەم زۆر کەم دەکاتەوە.':'');
 }
 draw();
+})();
+</script>
+<div class="qrmodal" id="qrModal" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <div class="qrbox">
+    <h2 id="qrTitle">بە مۆبایلەکەت وێنەی بگرە</h2>
+    <div id="qrBig" class="qrbig"></div>
+    <p dir="ltr">lawand-eng.github.io/solar-energy</p>
+    <button class="btn" id="qrClose" type="button">داخستن</button>
+  </div>
+</div>
+<script>
+// ---------- QR code for the class ----------
+(function(){
+const URL_='https://lawand-eng.github.io/solar-energy/',m=document.getElementById('qrModal');let ready=null;
+function load(){if(ready)return ready;ready=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});return ready;}
+function draw(el,size){if(el.dataset.done)return;el.dataset.done=1;new QRCode(el,{text:URL_,width:size,height:size,colorDark:'#1d1c1a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
+function open(){m.hidden=false;load().then(()=>draw(document.getElementById('qrBig'),Math.min(420,innerWidth-80,innerHeight-220))).catch(()=>{document.getElementById('qrBig').textContent='QR نەکرایەوە، لینکەکە بەکاربهێنە.';});document.getElementById('qrClose').focus();}
+document.getElementById('qrBtn').addEventListener('click',open);
+document.getElementById('qrClose').addEventListener('click',()=>m.hidden=true);
+m.addEventListener('click',e=>{if(e.target===m)m.hidden=true;});
+addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true;});
+// a small copy for the printed handout
+setTimeout(()=>load().then(()=>draw(document.getElementById('qrPrint'),110)).catch(()=>{}),2500);
 })();
 </script>
 <script>
