@@ -63,7 +63,7 @@ body{font-family:var(--f-body);font-size:15px;line-height:1.6}
 .ov{position:absolute;top:14px;padding:12px 14px;max-width:330px}
 .ov-status{right:14px}
 .ov-ctrl{left:14px;width:300px}
-h1{font-family:var(--f-display);font-size:19px;margin:0;line-height:1.4;text-wrap:balance}
+.ovt{font-family:var(--f-display);font-size:19px;margin:0;line-height:1.4;text-wrap:balance}
 .sub{color:var(--muted);font-size:12.5px;margin:0}
 .clock{font-family:var(--f-display);font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:6px}
 .status{margin-top:8px;display:flex;flex-direction:column;gap:5px}
@@ -138,9 +138,11 @@ input[type=range]{width:100%;accent-color:var(--gen)}
 @media (max-width:920px){
   .stage{display:flex;flex-direction:column}
   .ov{position:static;max-width:none;width:auto;margin:12px 12px 0}
+  /* picture first, then the live status, then the controls */
+  #scene{order:1}
+  .ov-status{order:2}
   .ov-ctrl{order:3;margin-bottom:12px}
-  .ov-status{order:1}
-  #scene{order:2}
+  .ov-status .ovt,.ov-status>.sub{display:none}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:520px){.stats{grid-template-columns:1fr}}
@@ -487,6 +489,41 @@ html[lang="en"] th,html[lang="en"] td,html[lang="en"] .day,html[lang="en"] .ap{t
 html[lang="en"] .cmp .r b,html[lang="en"] .mix .r b,html[lang="en"] .szr b,html[lang="en"] .day b{text-align:right}
 html[lang="en"] .tlrows span{right:auto;left:0}
 html[lang="en"] .pflowwrap::after{content:"← swipe to see it all →"}
+/* header: one clear start button, extras behind ⋯ */
+.proj{align-items:center}
+.phead{flex:1 1 420px;min-width:0}
+.hcta{display:flex;gap:8px;align-items:center}
+.cta{font-size:17px;padding:11px 22px;border-radius:12px;background:var(--gen);color:#fff;border-color:var(--stroke);box-shadow:3px 3px 0 var(--stroke);min-height:48px}
+.cta:hover{filter:brightness(1.06)}
+.more{position:relative}
+.more>summary{list-style:none;cursor:pointer;min-width:48px;min-height:48px;display:grid;place-items:center;font-size:20px;padding:0 12px}
+.more>summary::-webkit-details-marker{display:none}
+.more .tools{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:30;flex-direction:column;align-items:stretch;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px;box-shadow:4px 4px 0 var(--shade);min-width:190px}
+.more .tools .tbtn{min-height:44px;text-align:start}
+/* tabs */
+.tabs{gap:6px;padding:6px}
+.tabs [role="tab"]{flex:1 1 0;font:inherit;font-weight:800;font-size:15px;min-height:46px;border-radius:10px;border:1.5px solid transparent;background:transparent;color:var(--fg);cursor:pointer;white-space:nowrap}
+.tabs [role="tab"][aria-selected="true"]{background:var(--chip);color:#25241f;border-color:var(--stroke)}
+.tabs [role="tab"]:focus-visible{outline:2px solid var(--grid);outline-offset:2px}
+@media screen{
+  body[data-tab="lesson"] [data-tab]:not([data-tab~="lesson"]),
+  body[data-tab="explore"] [data-tab]:not([data-tab~="explore"]),
+  body[data-tab="data"] [data-tab]:not([data-tab~="data"]){display:none!important}
+}
+/* phone and tablet: picture first, explanation right under it, cards after */
+@media (max-width:1100px){
+  .dash{display:contents}
+  .wrap>*{order:6}
+  .wrap>.proj{order:0}.wrap>.toc{order:1}.stage{order:2}.wrap>.guide{order:3}.side{order:4}
+  .proj{gap:10px}
+  .plead{font-size:14.5px}
+}
+@media (max-width:600px){
+  .hcta{width:100%}.cta{flex:1}
+  .ptitle{font-size:22px}
+  .tabs [role="tab"]{font-size:14px;padding:0 6px}
+}
+@media print{.hcta,.tabs{display:none!important}}
 /* credit footer */
 .credit{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 16px 34px;border-top:1.5px dashed var(--line);margin-top:6px}
 .credit svg{width:34px;height:34px;fill:none;stroke:var(--solar);stroke-width:2;stroke-linecap:round}
@@ -498,33 +535,29 @@ body.present .credit{display:none}
 
 <main class="wrap" dir="rtl" lang="ckb">
   <header class="proj">
-    <div class="tools">
+    <div class="phead">
+      <p class="eyebrow">وانەی ژینگە</p>
+      <h1 class="ptitle">وزەی خۆر: کارەبای پاک بۆ ماڵەکانی کوردستان</h1>
+      <p class="plead">ببینە ماڵێک چۆن لە سۆلار، پاتری، مۆلیدە و کارەبای حکومی کارەبا وەردەگرێت.</p>
+    </div>
+    <div class="hcta">
+      <button class="btn cta" id="ctaStart" type="button">▶ دەست پێبکە</button>
+      <details class="more"><summary class="btn tbtn" aria-label="زیاتر">⋯</summary><div class="tools">
       <button class="btn tbtn" id="themeBtn" type="button" aria-pressed="false"></button>
       <button class="btn tbtn" id="printBtn" type="button">🖨 چاپکردن</button>
       <button class="btn tbtn" id="qrBtn" type="button">📱 QR</button>
       <button class="btn tbtn" id="langBtn" type="button" lang="en">English</button>
-    </div>
-    <div>
-      <p class="eyebrow">وانەی ژینگە، شەرحکردن بۆ قوتابیان</p>
-      <h2 class="ptitle">وزەی خۆر: کارەبای پاک بۆ ماڵەکانی کوردستان</h2>
-      <p class="plead">بە دوگمەی «دواتر» هەنگاو بە هەنگاو شەرحی بکە. هەر هەنگاوێک بەشێکی وێنەکە دیار دەکات و کات و کەشوهەوا خۆی دادەنێت. دەتوانیت دوگمەکانی ← و → ی کیبۆردیش بەکاربهێنیت.</p>
+    </div></details>
     </div>
   </header>
 
-  <nav class="toc" id="toc" aria-label="ناوەڕۆکی پەڕەکە">
-    <a href="#guide">شەرح</a>
-    <a href="#sim">ماڵەکە</a>
-    <a href="#challenge">🏆 تەحەددا</a>
-    <a href="#calendar">ڕۆژمێر</a>
-    <a href="#solar-cell">تاقەی شەمسی</a>
-    <a href="#to-home">لە تاقەوە بۆ ماڵ</a>
-    <a href="#tilt">ئاراستەی پانێڵ</a>
-    <a href="#compare">بەراورد</a>
-    <a href="#pros-cons">سوود و کەموکوڕی</a>
-    <a href="#sources">سەرچاوەکان</a>
+  <nav class="toc tabs" id="toc" role="tablist" aria-label="بەشەکانی پەڕەکە">
+    <button type="button" role="tab" data-t="lesson" aria-selected="true">📖 وانە</button>
+    <button type="button" role="tab" data-t="explore" aria-selected="false">🧪 تاقیکردنەوە</button>
+    <button type="button" role="tab" data-t="data" aria-selected="false">📊 داتا</button>
   </nav>
 
-  <section class="guide card" id="guide" aria-live="polite">
+  <section class="guide card" id="guide" data-tab="lesson" aria-live="polite">
     <div class="gbody">
       <div class="row"><span class="gnum" id="gNum">١ / ٩</span><span class="lbl">شەرحی هەنگاو بە هەنگاو</span></div>
       <h3 class="gtitle" id="gTitle"></h3>
@@ -538,12 +571,12 @@ body.present .credit{display:none}
     </div>
   </section>
 
-  <div class="dash" id="sim">
-  <section class="stage" aria-label="نەخشەی سیستەمی وزە">
+  <div class="dash" id="sim" data-tab="lesson explore">
+  <section class="stage" id="stage" aria-label="نەخشەی سیستەمی وزە">
     <svg id="scene" viewBox="-390 -235 780 650" role="img" aria-label="سۆلار، مۆلیدە، کارەبای حکومی و ماڵ"></svg>
 
     <div class="ov ov-status card">
-      <h1>سیستەمی وزەی ماڵ</h1>
+      <h2 class="ovt">سیستەمی وزەی ماڵ</h2>
       <p class="sub">سۆلار، مۆلیدە، کارەبای حکومی</p>
       <div class="clockrow"><div class="clock" id="clock">٠٩:٣٠</div><span class="period" id="period"></span></div>
       <div class="status" id="status"></div>
@@ -608,13 +641,13 @@ body.present .credit{display:none}
   </section>
 
   <aside class="side">
-  <section class="stat card sizes" aria-label="قەبارەی سیستەم">
+  <section class="stat card sizes" data-tab="explore" aria-label="قەبارەی سیستەم">
     <div class="head"><span class="lbl">قەبارەی سیستەمەکە بگۆڕە</span><span class="tag" style="background:#d6efc0" id="szCost">٩ ملیۆن دینار</span></div>
     <label class="szr"><span>پانێڵی سۆلار</span><input type="range" id="szSol" min="0" max="10" step="1" value="5"><b id="szSolV">٥ kW</b></label>
     <label class="szr"><span>پاتری</span><input type="range" id="szBatt" min="0" max="20" step="5" value="10"><b id="szBattV">١٠ kWh</b></label>
     <div class="mut" id="szNote">—</div>
   </section>
-  <section class="stat card money" aria-label="تێچووی کارەبا">
+  <section class="stat card money" data-tab="lesson explore" aria-label="تێچووی کارەبا">
     <div class="head"><span class="lbl">تێچووی کارەبا لە مانگێکدا</span><span class="tag" style="background:#ffe9a6">دینار</span></div>
     <div class="cmp">
       <div class="r"><span>بێ سۆلار</span><div class="bar"><span id="mNoBar" style="background:var(--gen)"></span></div><b id="mNo">—</b></div>
@@ -625,7 +658,7 @@ body.present .credit{display:none}
     <div class="note">کارەبای حکومی بە پلە: ٧٢ دینار بۆ یەکەم ٤٠٠ kWh، پاشان ١٠٨، ١٧٥، ٢٦٥ و ٣٥٠، مۆلیدە نزیکەی ١٥ هەزار دینار بۆ هەر ئەمپێرێک لە مانگێکدا (≈ ٢٥٠ دینار بۆ kWh)، سیستەم و دامەزراندن <span id="mSys">٩ ملیۆن</span> دینار</div>
   </section>
 
-  <section class="stats">
+  <section class="stats" data-tab="lesson">
     <div class="stat card">
       <div class="head"><span class="lbl">بەرهەمی سۆلار</span><span class="tag" style="background:#ffe9a6" id="tagSol">٥ kW</span></div>
       <div class="big" id="sSol">٠<small>kW</small></div>
@@ -650,18 +683,18 @@ body.present .credit{display:none}
     </div>
   </section>
 
-  <section class="stat card appl" aria-label="ئامێرەکانی ماڵ">
+  <section class="stat card appl" data-tab="explore" aria-label="ئامێرەکانی ماڵ">
     <div class="head"><span class="lbl">ئامێرەکانی ماڵ: کلیک بکە بۆ کوژاندنەوە</span><span class="tag" style="background:#ffd3cc" id="applTot">—</span></div>
     <div class="appls" id="appls"></div>
   </section>
 
-  <section class="stat card fact" aria-label="دەزانیت؟">
+  <section class="stat card fact" data-tab="explore" aria-label="دەزانیت؟">
     <div class="head"><span class="lbl">💡 دەزانیت؟</span><button class="btn tbtn" id="factNext" type="button">دانەیەکی تر ←</button></div>
     <p id="factText"></p>
     <div class="mut" id="factNum"></div>
   </section>
 
-  <section class="stat card co2c" aria-label="کاریگەری ژینگەیی">
+  <section class="stat card co2c" data-tab="lesson" aria-label="کاریگەری ژینگەیی">
     <div class="head"><span class="lbl">CO₂ ی ئەمڕۆ</span><span class="tag" style="background:#c9f0d9">کگم</span></div>
     <div class="cmp">
       <div class="r"><span>مۆلیدە</span><div class="bar"><span id="cGenBar" style="background:var(--gen)"></span></div><b id="cGen">٠</b></div>
@@ -674,7 +707,7 @@ body.present .credit{display:none}
   </aside>
   </div>
 
-  <section class="cmpnow card" id="side-by-side" aria-labelledby="cmpTitle">
+  <section class="cmpnow card" data-tab="explore" id="side-by-side" aria-labelledby="cmpTitle">
     <div class="calhead"><h2 id="cmpTitle">هەمان ماڵ، لەگەڵ سۆلار و بێ سۆلار</h2><span class="mut">هەمان کات، هەمان ڕۆژ، هەمان ئامێرەکان</span></div>
     <div class="cmpcols">
       <div class="cmpcol with">
@@ -701,14 +734,14 @@ body.present .credit{display:none}
     <p class="cmpdiff" id="cmpDiff"></p>
   </section>
 
-  <section class="chal card" id="challenge" aria-labelledby="chTitle">
+  <section class="chal card" data-tab="explore" id="challenge" aria-labelledby="chTitle">
     <div class="calhead"><h2 id="chTitle">🏆 تەحەددا</h2><button class="btn" id="chStart" type="button">دەست پێبکە</button></div>
     <p>سیستەمێک دروست بکە کە لە ڕۆژێکی ساماڵی زستاندا مۆلیدە هەرگیز کار نەکات و ماڵەکە هەرگیز بێ کارەبا نەمێنێت، بە <b>کەمترین پارە</b>. سلایدەرەکانی «قەبارەی سیستەم» بگۆڕە، و دەتوانیت هەندێک ئامێر بکوژێنیتەوە. یاسا: سەلاجە و گڵۆپەکان دەبێت هەڵکرابن.</p>
     <div class="chstatus" id="chStatus">کلیک لە «دەست پێبکە» بکە.</div>
     <div class="mut" id="chBest"></div>
   </section>
 
-  <section class="tl card" id="timeline" aria-labelledby="tlTitle">
+  <section class="tl card" data-tab="explore" id="timeline" aria-labelledby="tlTitle">
     <div class="calhead"><h2 id="tlTitle">ڕۆژەکە بە کورتی (٢٤ کاتژمێر)</h2><span class="mut" id="tlSum"></span></div>
     <div class="tlgrid">
       <div class="tlrows"><span style="top:0;height:34px">خۆر</span><span style="top:40px;height:24px">کارەبای حکومی</span><span style="top:70px;height:24px">مۆلیدە</span><span style="top:100px;height:46px">پاتری</span></div>
@@ -720,7 +753,7 @@ body.present .credit{display:none}
     <p class="note">ڕۆژێکی تەواو بە هەمان ڕێکخستنی سەرەوە (وەرز، کەشوهەوا، قەبارەی سیستەم). هێڵی ڕەش کاتی ئێستایە، و دەتوانیت کلیک لە شوێنێکی شریتەکە بکەیت بۆ چوونە ئەو کاتە.</p>
   </section>
 
-  <section class="cal card" id="calendar" aria-labelledby="calTitle">
+  <section class="cal card" data-tab="data" id="calendar" aria-labelledby="calTitle">
     <div class="calhead">
       <div>
         <h2 id="calTitle">ڕۆژمێری بەکارهێنان</h2>
@@ -748,7 +781,7 @@ body.present .credit{display:none}
   </section>
 
   <section class="lesson">
-    <article class="sec card wide pv" id="solar-cell">
+    <article class="sec card wide pv" id="solar-cell" data-tab="lesson">
       <h2>تاقەی شەمسی چۆن کارەبا دروست دەکات؟</h2>
       <div class="pvwrap"><canvas id="pvCanvas" role="img" aria-label="تیشکی خۆر (فۆتۆن) لە تاقەی شەمسی دەدات، ئەلیکترۆن ئازاد دەبێت و بە وایەردا دەڕوات و گڵۆپەکە داگیرسێنێت"></canvas></div>
       <div class="pvctl">
@@ -768,7 +801,7 @@ body.present .credit{display:none}
       </ol>
     </article>
 
-    <article class="sec card wide" id="to-home">
+    <article class="sec card wide" id="to-home" data-tab="lesson">
       <div class="sechead"><h2>لە تاقەوە بۆ ماڵ</h2><button class="btn" id="flowPlay" type="button">❚❚ وەستان</button></div>
       <div class="pflowwrap">
         <div class="pfbox">
@@ -802,7 +835,7 @@ body.present .credit{display:none}
       </div>
     </article>
 
-    <article class="sec card wide tilt" id="tilt">
+    <article class="sec card wide tilt" id="tilt" data-tab="explore">
       <h2>ئاراستە و لاری پانێڵ</h2>
       <p class="mut">لە کوردستان خۆر لە نیوەڕۆدا لە لای باشوورەوەیە. بۆیە پانێڵ باشترە ڕووی لە باشوور بێت و بە پێی وەرز لار بکرێتەوە.</p>
       <div class="tiltbox">
@@ -832,7 +865,7 @@ body.present .credit{display:none}
       <p class="note">ژمارەکان خەمڵاندنن بۆ هەولێر (پانی ⁦٣٦°⁩). ئەگەر ڕووی پانێڵ لە ڕۆژهەڵات یان ڕۆژئاوا بێت، نزیکەی ⁦٨٥%⁩ ی باشترین بەرهەمی ساڵانە دەدات.</p>
     </article>
 
-    <article class="sec card wide" id="compare">
+    <article class="sec card wide" id="compare" data-tab="data">
       <h2>بەراوردی سێ سەرچاوەکە</h2>
       <div class="tbl">
         <table>
@@ -847,7 +880,7 @@ body.present .credit{display:none}
       <p class="note">ژمارەکان نزیکەیین و بۆ بەراوردکردنن. ڕێژەی CO₂ بەپێی جۆری وێستگە و تەمەنی مۆلیدە دەگۆڕێت.</p>
     </article>
 
-    <article class="sec card wide yco2" id="year-co2">
+    <article class="sec card wide yco2" id="year-co2" data-tab="data">
       <h2>ساڵێک سۆلار بۆ ژینگە</h2>
       <p class="mut">ئەم ماڵە لە ساڵی ٢٠٢٦دا بە هۆی سۆلارەوە ئەوەندە CO₂ ی کەمتر دەرکرد (بە پێی ڕۆژمێرەکەی سەرەوە):</p>
       <div class="yfig">
@@ -859,7 +892,7 @@ body.present .credit{display:none}
       <p class="note" id="yNote"></p>
     </article>
 
-    <article class="sec card" id="pros-cons">
+    <article class="sec card" id="pros-cons" data-tab="lesson">
       <h2>سوودەکان</h2>
       <div class="tiles good">
         <div class="tile"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 23h14a5 5 0 0 0 0-10 7 7 0 0 0-13-1 5.5 5.5 0 0 0-1 11z"/><path d="M5 28 27 4"/></svg><b>بێ دووکەڵ</b><span>CO₂ دەرناکات</span></div>
@@ -869,7 +902,7 @@ body.present .credit{display:none}
       </div>
     </article>
 
-    <article class="sec card">
+    <article class="sec card" data-tab="lesson">
       <h2>کەموکوڕییەکان</h2>
       <div class="tiles warn">
         <div class="tile"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="9" width="24" height="14" rx="2"/><circle cx="16" cy="16" r="3"/></svg><b>تێچووی سەرەتا</b><span>نزیکەی ٩ ملیۆن دینار</span></div>
@@ -879,7 +912,7 @@ body.present .credit{display:none}
       </div>
     </article>
 
-    <article class="sec card wide refs" id="sources">
+    <article class="sec card wide refs" id="sources" data-tab="data">
       <h2>سەرچاوەکان</h2>
       <ol class="reflist">
         <li><b>نرخی کارەبای حکومی (پلەکانی ٧٢ تا ٣٥٠ دینار):</b> <bdi dir="ltr">Peregraf, “24-Hour Electricity Tariffs Announced”, ٢٠٢٥.</bdi> <a href="https://peregraf.com/en/report/8947" target="_blank" rel="noopener">peregraf.com/en/report/8947</a></li>
@@ -907,13 +940,14 @@ body.present .credit{display:none}
   </footer>
 </main>
 
-<script id="i18n-en" type="application/json">{"🖨 چاپکردن": "🖨 Print", "وانەی ژینگە، شەرحکردن بۆ قوتابیان": "Environment class: explained for students", "وزەی خۆر: کارەبای پاک بۆ ماڵەکانی کوردستان": "Solar energy: clean electricity for homes in Kurdistan", "بە دوگمەی «دواتر» هەنگاو بە هەنگاو شەرحی بکە. هەر هەنگاوێک بەشێکی وێنەکە دیار دەکات و کات و کەشوهەوا خۆی دادەنێت. دەتوانیت دوگمەکانی ← و → ی کیبۆردیش بەکاربهێنیت.": "Use the «Next» button to explain it step by step. Each step highlights part of the picture and sets the time and weather itself. You can also use the ← and → keys.", "شەرح": "Explain", "ماڵەکە": "The home", "🏆 تەحەددا": "🏆 Challenge", "ڕۆژمێر": "Calendar", "تاقەی شەمسی": "Solar cell", "لە تاقەوە بۆ ماڵ": "From panel to home", "ئاراستەی پانێڵ": "Panel direction", "بەراورد": "Compare", "سوود و کەموکوڕی": "Pros and cons", "سەرچاوەکان": "Sources", "١ / ٩": "1 / 9", "شەرحی هەنگاو بە هەنگاو": "Step-by-step explanation", "→ پێشتر": "← Back", "دواتر ←": "Next →", "⛶ پڕکردنەوەی شاشە": "⛶ Full screen", "سیستەمی وزەی ماڵ": "Home energy system", "سۆلار، مۆلیدە، کارەبای حکومی": "Solar, generator, grid power", "٠٩:٣٠": "09:30", "❚❚ وەستان": "❚❚ Pause", "هێواش": "Slow", "ئاسایی": "Normal", "خێرا": "Fast", "کاتی ڕۆژ": "Time of day", "کارەبای حکومی": "Grid power", "بە خشتە": "On schedule", "هەمیشە": "Always on", "بڕاو": "Cut off", "مۆلیدە": "Generator", "ئۆتۆماتیک": "Automatic", "کوژاوە": "Off", "کەشوهەوا": "Weather", "ساماڵ": "Clear", "هەوراوی": "Cloudy", "وەرز": "Season", "بەهار": "Spring", "هاوین": "Summer", "زستان": "Winter", "پانێڵەکان": "Panels", "پاک": "Clean", "تۆزاوی": "Dusty", "قەبارەی سیستەمەکە بگۆڕە": "Change the system size", "٩ ملیۆن دینار": "9 million IQD", "پانێڵی سۆلار": "Solar panels", "٥ kW": "5 kW", "پاتری": "Battery", "١٠ kWh": "10 kWh", "تێچووی کارەبا لە مانگێکدا": "Electricity cost per month", "دینار": "IQD", "بێ سۆلار": "Without solar", "لەگەڵ سۆلار": "With solar", "پاشەکەوت": "Savings", "کارەبای حکومی بە پلە: ٧٢ دینار بۆ یەکەم ٤٠٠ kWh، پاشان ١٠٨، ١٧٥، ٢٦٥ و ٣٥٠، مۆلیدە نزیکەی ١٥ هەزار دینار بۆ هەر ئەمپێرێک لە مانگێکدا (≈ ٢٥٠ دینار بۆ kWh)، سیستەم و دامەزراندن": "Grid power is tiered: 72 IQD for the first 400 kWh, then 108, 175, 265 and 350; the generator costs about 15 thousand IQD per amp a month (≈ 250 IQD per kWh); system and installation", "٩ ملیۆن": "9 million", "بەرهەمی سۆلار": "Solar output", "٠": "0", "ئەمڕۆ: ٠ kWh": "Today: 0 kWh", "بەکارهێنانی ماڵ": "Home use", "ئێستا": "Now", "بەکارهێنان": "Use", "سۆلار": "Solar", "سەرچاوەکانی ئەمڕۆ": "Today's sources", "ئامێرەکانی ماڵ: کلیک بکە بۆ کوژاندنەوە": "Home appliances: click to switch off", "💡 دەزانیت؟": "💡 Did you know?", "دانەیەکی تر ←": "Another one →", "CO₂ ی ئەمڕۆ": "Today's CO₂", "کگم": "kg", "حکومی": "Grid", "ڕێگیری لێکرا بە سۆلار": "Avoided by solar", "بەرامبەرە بە کاری ٠ دار لە ڕۆژێکدا": "Equal to the work of 0 trees in a day", "هەمان ماڵ، لەگەڵ سۆلار و بێ سۆلار": "The same home, with and without solar", "هەمان کات، هەمان ڕۆژ، هەمان ئامێرەکان": "Same time, same day, same appliances", "ئێستا کارەبا لە": "Power now comes from", "ئەمڕۆ تا ئێستا": "Today so far", "پارەی ئەمڕۆ": "Today's cost", "دەست پێبکە": "Start", "سیستەمێک دروست بکە کە لە ڕۆژێکی ساماڵی زستاندا مۆلیدە هەرگیز کار نەکات و ماڵەکە هەرگیز بێ کارەبا نەمێنێت، بە": "Build a system so that on a clear winter day the generator never runs and the home never loses power, for the", "کەمترین پارە": "lowest price", ". سلایدەرەکانی «قەبارەی سیستەم» بگۆڕە، و دەتوانیت هەندێک ئامێر بکوژێنیتەوە. یاسا: سەلاجە و گڵۆپەکان دەبێت هەڵکرابن.": ". Move the «System size» sliders, and you may switch off some appliances. Rule: the fridge and the lights must stay on.", "کلیک لە «دەست پێبکە» بکە.": "Click «Start».", "ڕۆژەکە بە کورتی (٢٤ کاتژمێر)": "The day at a glance (24 hours)", "خۆر": "Sun", "ڕۆژێکی تەواو بە هەمان ڕێکخستنی سەرەوە (وەرز، کەشوهەوا، قەبارەی سیستەم). هێڵی ڕەش کاتی ئێستایە، و دەتوانیت کلیک لە شوێنێکی شریتەکە بکەیت بۆ چوونە ئەو کاتە.": "A whole day with the same settings as above (season, weather, system size). The black line is the current time; click anywhere on the strip to jump to that time.", "ڕۆژمێری بەکارهێنان": "Usage calendar", "ساڵی ٢٠٢٦ بۆ ئەم ماڵە: وەرزەکان، ڕۆژە هەوراوییەکان و خشتەی بڕانی کارەبا لەبەرچاو گیراون. ژمارەکان سیمولەیشنن، نەک خوێندنەوەی کۆنتەری ڕاستەقینە.": "The year 2026 for this home: seasons, cloudy days and the power-cut schedule are included. The numbers are a simulation, not real meter readings.", "مانگ": "Month", "ساڵ": "Year", "☁ ڕۆژی هەوراوی": "☁ Cloudy day", "تاقەی شەمسی چۆن کارەبا دروست دەکات؟": "How does a solar cell make electricity?", "هێزی تیشکی خۆر": "Sunlight strength", "☀ ساماڵ": "☀ Clear", "☁ هەور": "☁ Cloud", "فۆتۆن": "Photon", "لە تاقەکە دەدات": "hits the cell", "ئەلیکترۆن": "Electron", "ئازاد دەبێت": "is set free", "وایەر": "Wire", ": ڕۆیشتنی ئەلیکترۆن = کارەبا": ": moving electrons = electricity", "گڵۆپ": "Bulb", "داگیرسێت": "lights up", "ڕاستەوخۆ (DC)": "Direct (DC)", "ئینڤێرتەر": "Inverter", "گۆڕاو (AC)": "Alternating (AC)", "ماڵ": "Home", "ئاراستە و لاری پانێڵ": "Panel direction and tilt", "لە کوردستان خۆر لە نیوەڕۆدا لە لای باشوورەوەیە. بۆیە پانێڵ باشترە ڕووی لە باشوور بێت و بە پێی وەرز لار بکرێتەوە.": "In Kurdistan the midday sun is in the south. So panels work best facing south, tilted to suit the season.", "باشوور ☀": "South ☀", "باکوور": "North", "لاری پانێڵ:": "Panel tilt:", "ڕووی پانێڵ": "Panel faces", "باشوور": "South", "وەرز (بەرزی خۆر لە نیوەڕۆدا)": "Season (height of the midday sun)", "ئێستا لە نیوەڕۆدا": "Now at midday", "بەرهەمی ساڵانە": "Yearly output", "ژمارەکان خەمڵاندنن بۆ هەولێر (پانی ⁦٣٦°⁩). ئەگەر ڕووی پانێڵ لە ڕۆژهەڵات یان ڕۆژئاوا بێت، نزیکەی ⁦٨٥%⁩ ی باشترین بەرهەمی ساڵانە دەدات.": "Estimates for Erbil (latitude ⁦36°⁩). A panel facing east or west gives about ⁦85%⁩ of the best yearly output.", "بەراوردی سێ سەرچاوەکە": "Comparing the three sources", "سەرچاوە": "Source", "CO₂ بۆ هەر kWh": "CO₂ per kWh", "پیسبوونی هەوا": "Air pollution", "دەنگە دەنگ": "Noise", "بەردەستبوون": "Availability", "٠ لە کاتی کارکردن": "0 while running", "نزیکەی ٠٫٠٥ کگم لە دروستکردن و گواستنەوەی پانێڵەکاندا": "about 0.05 kg from making and shipping the panels", "نییە لە کاتی کارکردن": "None while running", "بێدەنگ": "Silent", "تەنها بە ڕۆژ (پاتری بۆ شەو)": "Daytime only (battery for night)", "نزیکەی ٠٫٧ کگم": "about 0.7 kg", "لە وێستگەکانەوە": "From the power stations", "بێدەنگ لە ماڵ": "Silent at home", "بڕانی بەردەوام": "Frequent cuts", "مۆلیدە (دیزڵ)": "Generator (diesel)", "نزیکەی ١ کگم": "about 1 kg", "زۆر: دووکەڵ، NOx، تەنۆلکە": "High: smoke, NOx, particles", "بەرز": "Loud", "بەپێی سووتەمەنی و ئەمپێر": "Depends on fuel and amps", "ژمارەکان نزیکەیین و بۆ بەراوردکردنن. ڕێژەی CO₂ بەپێی جۆری وێستگە و تەمەنی مۆلیدە دەگۆڕێت.": "The numbers are approximate and for comparison. CO₂ depends on the type of power station and the age of the generator.", "ساڵێک سۆلار بۆ ژینگە": "A year of solar for the environment", "ئەم ماڵە لە ساڵی ٢٠٢٦دا بە هۆی سۆلارەوە ئەوەندە CO₂ ی کەمتر دەرکرد (بە پێی ڕۆژمێرەکەی سەرەوە):": "Because of solar, this home released this much less CO₂ in 2026 (based on the calendar above):", "CO₂ ی کەمتر": "Less CO₂", "وەک کاری دار": "Like the work of trees", "وەک لێخوڕینی ئۆتۆمبێل": "Like driving a car", "سوودەکان": "Pros", "بێ دووکەڵ": "No smoke", "CO₂ دەرناکات": "No CO₂", "نە دەنگ، نە بۆن": "No noise, no smell", "سووتەمەنی ناوێت": "No fuel needed", "خۆر بێبەرامبەرە": "Sunshine is free", "٣٧٥٠ کاتژمێر": "3750 hours", "خۆر لە ساڵێکدا لە هەولێر": "of sun a year in Erbil", "کەموکوڕییەکان": "Cons", "تێچووی سەرەتا": "Upfront cost", "نزیکەی ٩ ملیۆن دینار": "about 9 million IQD", "شەو و هەور": "Night and clouds", "بەرهەم کەم دەبێت": "Output drops", "ڕیسایکلی پاتری": "Battery recycling", "فڕێی مەدە": "Don't throw it away", "تۆز و خۆڵ": "Dust and sand", "پاککردنەوەی دەوێت": "Needs cleaning", "نرخی کارەبای حکومی (پلەکانی ٧٢ تا ٣٥٠ دینار):": "Grid electricity price (tiers from 72 to 350 IQD):", "Peregraf, “24-Hour Electricity Tariffs Announced”, ٢٠٢٥.": "Peregraf, “24-Hour Electricity Tariffs Announced”, 2025.", "پرۆگرامی ڕووناکی و کارەبای ٢٤ کاتژمێر:": "The Runaki program and 24-hour power:", "نرخی ئەمپێری مۆلیدە لە هەولێر:": "Generator amp prices in Erbil:", "نرخی ئەمپێر لە کەرکووک (١٥ هەزار دینار):": "Amp price in Kirkuk (15 thousand IQD):", "CO₂ ی سۆلار لە ماوەی تەمەنیدا (نزیکەی ٠٫٠٥ کگم بۆ kWh):": "Lifetime CO₂ of solar (about 0.05 kg per kWh):", "IPCC, Fifth Assessment Report, Working Group III, Annex III، ٢٠١٤.": "IPCC, Fifth Assessment Report, Working Group III, Annex III, 2014.", "کاتژمێرەکانی خۆر لە هەولێر (زیاتر لە ٣٠٠٠ کاتژمێر لە ساڵێکدا):": "Sunshine hours in Erbil (over 3000 hours a year):", "Climate-Data.org, “Erbil climate” (نزیکەی ٣٧٥٠ کاتژمێر).": "Climate-Data.org, “Erbil climate” (about 3750 hours).", "ئەو ژمارانەی خەمڵاندنن": "Numbers that are estimates", "CO₂ ی مۆلیدە (نزیکەی ١ کگم بۆ kWh):": "Generator CO₂ (about 1 kg per kWh):", "سووتاندنی یەک لیتر دیزڵ نزیکەی ٢٫٧ کگم CO₂ دروست دەکات، و مۆلیدەیەکی بچووک بۆ هەر kWh نزیکەی ٠٫٣ تا ٠٫٤ لیتر دەسووتێنێت.": "Burning one litre of diesel makes about 2.7 kg of CO₂, and a small generator burns about 0.3 to 0.4 litres per kWh.", "CO₂ ی کارەبای حکومی (نزیکەی ٠٫٧ کگم بۆ kWh):": "Grid CO₂ (about 0.7 kg per kWh):", "بۆ وێستگەی گاز و نەوت، کە زۆربەی کارەبای عێراق و هەرێم لەوانەوە دێت.": "For gas and oil power stations, which supply most electricity in Iraq and the Kurdistan Region.", "دار:": "Trees:", "دارێک نزیکەی ٢٠ تا ٢٥ کگم CO₂ لە ساڵێکدا هەڵدەمژێت (نزیکەی ٠٫٠٦ کگم لە ڕۆژێکدا).": "A tree absorbs about 20 to 25 kg of CO₂ a year (about 0.06 kg a day).", "بەکارهێنانی ماڵ، قەبارەی سیستەم و نرخی دامەزراندن (٩ ملیۆن دینار):": "Home use, system size and installation price (9 million IQD):", "نموونەیین بۆ ماڵێکی ئاسایی، نەک خوێندنەوەی ماڵێکی دیاریکراو.": "Examples for a typical home, not readings from a particular home.", "ئەم پەڕەیە دروستکراوە لەلایەن": "This page was made by", "لەوەند کامەران ابراهیم": "Lawand Kamaran Ibrahim", "پرۆجێکتی وانەی ژینگە، وزەی خۆر بۆ ماڵەکانی کوردستان، ٢٠٢٦": "Environment class project: solar energy for homes in Kurdistan, 2026", "بە مۆبایلەکەت وێنەی بگرە": "Scan it with your phone", "داخستن": "Close", "ناوەڕۆکی پەڕەکە": "Page contents", "پیشاندان لە پۆلدا (F)": "Present in class (F)", "نەخشەی سیستەمی وزە": "Map of the energy system", "سۆلار، مۆلیدە، کارەبای حکومی و ماڵ": "Solar, generator, grid power and the home", "خێرایی": "Speed", "قەبارەی سیستەم": "System size", "تێچووی کارەبا": "Electricity cost", "ئامێرەکانی ماڵ": "Home appliances", "دەزانیت؟": "Did you know?", "کاریگەری ژینگەیی": "Environmental impact", "کلیک بکە بۆ چوونە ئەو کاتە": "Click to jump to that time", "پیشاندان": "View", "مانگی پێشوو": "Previous month", "مانگی داهاتوو": "Next month", "تیشکی خۆر (فۆتۆن) لە تاقەی شەمسی دەدات، ئەلیکترۆن ئازاد دەبێت و بە وایەردا دەڕوات و گڵۆپەکە داگیرسێنێت": "Sunlight (photons) hits the solar cell, an electron is set free, travels through the wire and lights the bulb", "تاقەی شەمسی کارەبای DC دەدات، ئینڤێرتەر دەیکات بە AC و دەچێتە ماڵ، زیادەکەشی دەچێتە پاتری": "The solar panel gives DC power, the inverter turns it into AC for the home, and the extra goes into the battery", "ئامێرێکە کارەبای ڕاستەوخۆ (DC) ی پانێڵ و پاتری دەگۆڕێت بۆ کارەبای گۆڕاو (AC)، کە ئامێرەکانی ماڵ پێی کار دەکەن.": "A device that turns the direct current (DC) from the panels and battery into alternating current (AC), which home appliances run on.", "بچووکترین پارچەی بارگەی کارەبا. کاتێک ئەلیکترۆنەکان بە وایەردا دەڕۆن، کارەبا دروست دەبێت.": "The smallest carrier of electric charge. When electrons flow through a wire, that is electricity.", "پارچەیەکی زۆر بچووکی ڕووناکی. تیشکی خۆر لە ملیارەها فۆتۆن پێکدێت کە وزە هەڵدەگرن.": "A tiny packet of light. Sunlight is made of billions of photons that carry energy.", "ئەمپێر": "amp", "یەکەی تەوژمی کارەبا. لە کوردستان پارەی مۆلیدە بە ئەمپێر دەدرێت: هەر ئەمپێرێک نزیکەی ٢٢٠ وات.": "The unit of electric current. In Kurdistan generator power is paid per amp: each amp is about 220 watts.", "دووەم ئۆکسیدی کاربۆن: ئەو گازەی کە کاتێک نەوت، گاز یان دیزڵ دەسووتێت دروست دەبێت و زەوی گەرم دەکات.": "Carbon dioxide: the gas made when oil, gas or diesel burns, which warms the Earth.", "کیلۆوات کاتژمێر: بڕی وزە. ئامێرێکی ١٠٠٠ وات بۆ یەک کاتژمێر = ١ kWh. پارەی کارەبا بە kWh حیساب دەکرێت.": "Kilowatt-hour: an amount of energy. A 1000-watt device running for one hour = 1 kWh. Electricity bills are counted in kWh.", "کیلۆوات: هێز، واتە لەم ساتەدا چەند کارەبا بەکاردێت یان دروست دەبێت. ١ kW = ١٠٠٠ وات، وەک ١٠ گڵۆپی ١٠٠ وات.": "Kilowatt: power, meaning how much electricity is used or made right now. 1 kW = 1000 watts, like ten 100-watt bulbs.", "کارەبای ڕاستەوخۆ: ئەلیکترۆنەکان تەنها بە یەک ئاراستە دەڕۆن. پانێڵ و پاتری کارەبای DC دەدەن.": "Direct current: electrons flow in one direction only. Panels and batteries give DC.", "کارەبای گۆڕاو: ئاراستەی کارەبا ٥٠ جار لە چرکەیەکدا دەگۆڕێت. کارەبای ماڵ و حکومەت AC ە.": "Alternating current: the direction changes 50 times a second. Home and grid power is AC.", "سەلاجە": "Fridge", "سپلیت": "Split AC", "ئاوگەرمکەر": "Water heater", "غەسالە و ئوتو": "Washer and iron", "گڵۆپەکان": "Lights", "تەلەفزیۆن": "TV", "ڕاوتەر و شەحن": "Router and chargers", " ملیۆن": " million", " هەزار": " thousand", " دینار": " IQD", "سیستەمەکە لە نزیکەی ": "The system pays for itself in about ", " ساڵدا پارەی خۆی دەداتەوە": " years", " (ئەگەر هەموو ڕۆژێک هەوراوی بێت)": " (if every day were cloudy)", "شەو": "Night", "بەیانی": "Morning", "نیوەڕۆ": "Midday", "ئێوارە": "Evening", "پاتری|": "Battery|", "پاتری|نییە": "Battery|none", "حکومی|": "Grid|", "هەیە": "on", "بڕاوە": "cut", "سۆلار|": "Solar|", "مۆلیدە|": "Generator|", "ماڵ|": "Home|", "کارەبای حکومی هاتووە": "Grid power is on", "کارەبای حکومی بڕاوە": "Grid power is cut", "سۆلار ": "Solar gives ", " kW دەدات بە ماڵ": " kW to the home", "کارەبای حکومی پاتری بارگاوی دەکات ": "Grid is charging the battery at ", "گەرما: پانێڵ ": "Heat: panels are ", " کەمتر کارا دەبێت": " less efficient", "زستان: خۆر نزمە و ڕۆژ کورتە": "Winter: low sun and short days", "تۆز: بەرهەمی پانێڵ ": "Dust: panel output is down by ", " کەم بووە": "", "پاتری بەکاردێت": "Battery in use", "مۆلیدە کار دەکات": "Generator running", "کارەبا بەشی ماڵ ناکات": "Not enough power for the home", "کارەبا دەبڕێت لە ": "Power cuts at ", "کارەبا دێتەوە لە ": "Power returns at ", "کارەبای حکومی ٢٤ کاتژمێر": "Grid power 24 hours", "کارەبای حکومی بە تەواوی بڕاوە": "Grid power fully cut", "ئەمڕۆ: ": "Today: ", "نییە": "None", "بارگاوی دەبێت بە ": "Charging at ", "خاڵی دەبێتەوە بە ": "Discharging at ", "وەستاوە": "Idle", "<small>کگم<\/small>": "<small>kg<\/small>", "بەرامبەرە بە کاری ": "Equal to the work of ", " دار لە ڕۆژێکدا": " trees in a day", "▶ لێدان": "▶ Play", "بێ پاتری": "No battery", "هیچ": "None", "سپلیت (گەرمکردنەوە)": "Split AC (heating)", "سپلیت (فێنککردنەوە)": "Split AC (cooling)", " kWh لە ڕۆژێکدا": " kWh a day", "✗ سەلاجە و گڵۆپەکان دەبێت هەڵکرابن، ئەمە یاساکەیە.": "✗ The fridge and lights must stay on, that's the rule.", "✗ دەبێت لانی کەم ١ kW سۆلار هەبێت.": "✗ You need at least 1 kW of solar.", "✔ سەرکەوتوو بوویت! مۆلیدە هەرگیز کار ناکات. نرخی سیستەمەکەت ": "✔ You did it! The generator never runs. Your system costs ", " دینارە.": " IQD.", " 🎉 ئەمە باشترین ئەنجامتە!": " 🎉 That's your best result!", "✗ هێشتا نا: مۆلیدە ": "✗ Not yet: the generator runs ", " کاتژمێر کار دەکات": " hours", " و ": " and ", " کاتژمێر بێ کارەبا": " hours with no power", ". نرخی ئێستا: ": ". Current price: ", " دینار.": " IQD.", "باشترین ئەنجامی تۆ: ": "Your best result: ", "↺ دووبارە": "↺ Again", "بێ کارەبا!": "No power!", "، ": ", ", "کار دەکات 💨": "Running 💨", "حکومی ": "Grid ", "، مۆلیدە ": ", generator ", " کگم": " kg", "سۆلار ئەمڕۆ تا ئێستا نزیکەی ": "So far today solar has saved about ", " دینار و ": " IQD and ", " کگم CO₂ ی پاشەکەوت کردووە.": " kg of CO₂.", "هێشتا جیاوازییەکی ئەوتۆ نییە.": "No real difference yet.", "کارەبای حکومی ": "Grid power ", " کاتژمێر، مۆلیدە ": " hours, generator ", " کاتژمێر": " hours", "، بێ کارەبا ": ", no power ", "مۆلیدە ڕۆژانە نزیکەی ": "Each day the generator runs about ", "مۆلیدە پێویست ناکات": "No generator needed", "، و ": ", and ", "ماڵێک و سێ سەرچاوەی کارەبا": "A home with three power sources", "ئەم ماڵە لە سێ شوێنەوە کارەبا وەردەگرێت: پانێڵی سۆلار (لای ڕاست)، کارەبای حکومی (تاوەرەکەی سەرەوە) و مۆلیدە (لای چەپ). هێڵە ڕەنگاوڕەنگەکانی سەر زەوی پیشان دەدەن کارەبا بە کام ئاراستەدا دەڕوات.": "This home gets electricity from three places: solar panels (right), the government grid (the tower at the top) and a generator (left). The coloured lines on the ground show which way the power is flowing.", "پانێڵەکان لە خانەی سیلیکۆن دروستکراون. کاتێک تیشکی خۆر بەریان دەکەوێت، کارەبا دروست دەکەن بێ ئەوەی هیچ شتێک بسووتێنن. بۆیە دووکەڵ و گازی CO₂ دروست ناکەن. لە نیوەڕۆدا زۆرترین کارەبا دەدەن.": "The panels are made of silicon cells. When sunlight hits them they make electricity without burning anything, so they make no smoke and no CO₂. They give the most power at midday.", "ئینڤێرتەر و پاتری": "Inverter and battery", "پانێڵ کارەبای DC دروست دەکات، بەڵام ئامێرەکانی ماڵ کارەبای AC بەکاردەهێنن. ئینڤێرتەر (سندوقە بچووکەکە) ئەمە دەگۆڕێت. کارەبای زیادە دەچێتە ناو پاتری (سندوقە گەورەکە) بۆ شەو. سەیری کارتی «پاتری» بکە کە چۆن پڕ دەبێت.": "Panels make DC power, but home appliances use AC. The inverter (the small box) converts it. Extra power goes into the battery (the big box) for the night. Watch the «Battery» card fill up.", "ئەم کارەبایە لە وێستگەکانی بەرهەمهێنانەوە دێت کە گاز یان نەوت دەسووتێنن. بۆ هەر کیلۆوات‌کاتژمێرێک نزیکەی ٠٫٧ کگم گازی CO₂ دەچێتە ناو هەواوە. لە کوردستان زۆرجار بە خشتە دێت و دەبڕێت.": "This electricity comes from power stations that burn gas or oil. Each kilowatt-hour puts about 0.7 kg of CO₂ into the air. In Kurdistan it often comes and goes on a schedule.", "بڕانی کارەبا و مۆلیدە": "Power cuts and the generator", "کاتێک کارەبای حکومی دەبڕێت، سەرەتا پاتری ماڵەکە بەڕێوە دەبات. کاتێک پاتری دەگاتە ⁦٥٠%⁩، مۆلیدە دەکەوێتە کار و تا کارەبای حکومی دێتەوە کار دەکات. مۆلیدە دیزڵ دەسووتێنێت: دووکەڵ، بۆنی خراپ، دەنگە دەنگ، و نزیکەی ١ کگم CO₂ بۆ هەر kWh. ئەمە پیسترین سەرچاوەکەیە.": "When the grid power is cut, the battery runs the home first. When the battery reaches ⁦50%⁩, the generator starts and runs until the grid comes back. The generator burns diesel: smoke, bad smell, noise, and about 1 kg of CO₂ per kWh. It is the dirtiest source.", "شەو: پاتری کار دەکات": "Night: the battery takes over", "شەوان پانێڵەکان کارەبا دروست ناکەن. بەڵام ئەو کارەبایەی بە ڕۆژ لە پاتریدا هەڵگیرا، ئێستا ماڵەکە ڕووناک دەکاتەوە. نە مۆلیدە پێویستە و نە دووکەڵ دروست دەبێت.": "At night the panels make no power. But the electricity stored in the battery during the day now lights the home. No generator is needed and no smoke is made.", "ڕۆژی هەوراوی": "A cloudy day", "هەور ڕێگری لە تیشکی خۆر دەکات، بۆیە بەرهەمی پانێڵەکان زۆر کەم دەبێتەوە (لێرەدا بۆ نزیکەی ⁦٣٥%⁩). لەبەر ئەوە ماڵەکان هێشتا پێویستیان بە سەرچاوەیەکی یەدەگ هەیە.": "Clouds block the sunlight, so panel output falls a lot (here to about ⁦35%⁩). That is why homes still need a backup source.", "سویچ و ڕیزبەندی سەرچاوەکان": "The switch and the order of sources", "سندوقە خۆڵەمێشییەکەی ناوەڕاست سویچی ئۆتۆماتیکە. یەکەم جار سۆلار بەکاردەهێنێت، پاشان کارەبای حکومی. کاتێک کارەبای حکومی دەبڕێت، پاتری کار دەکات. کاتێک پاتری دەگاتە ⁦٥٠%⁩، مۆلیدە دەکەوێتە کار و کاتێک کارەبا دێتەوە دەکوژێتەوە. هەرچەند سۆلار زیاتر بێت، مۆلیدە کەمتر کار دەکات.": "The grey box in the middle is an automatic switch. It uses solar first, then grid power. When the grid is cut, the battery runs. When the battery reaches ⁦50%⁩, the generator starts, and it stops when the grid returns. The more solar, the less the generator runs.", "ئەنجام: بۆچی سۆلار باشترە بۆ ژینگە؟": "Conclusion: why is solar better for the environment?", "سۆلار هیچ گازێکی گەرمکەری زەوی دروست ناکات، هەوای شار پاک دەکاتەوە و دەنگە دەنگی مۆلیدە نامێنێت. کوردستان ساڵانە زیاتر لە ٣٠٠٠ کاتژمێر خۆری هەیە. کارتەکانی تەنیشت وێنەکە پیشان دەدەن چەند پارە پاشەکەوت دەکرێت و ئەمڕۆ چەند گاز ڕێگری لێکرا.": "Solar makes no greenhouse gas, cleans the city air and silences the generators. Kurdistan has more than 3000 hours of sun a year. The cards beside the picture show how much money is saved and how much gas was avoided today.", "لە سەرەتاوە ↺": "From the start ↺", "کانوونی دووەم": "January", "شوبات": "February", "ئازار": "March", "نیسان": "April", "ئایار": "May", "حوزەیران": "June", "تەممووز": "July", "ئاب": "August", "ئەیلوول": "September", "تشرینی یەکەم": "October", "تشرینی دووەم": "November", "کانوونی یەکەم": "December", "شەممە": "Saturday", "ش": "Sa", "یەکشەممە": "Sunday", "ی": "Su", "دووشەممە": "Monday", "د": "Mo", "سێشەممە": "Tuesday", "س": "Tu", "چوارشەممە": "Wednesday", "چ": "We", "پێنجشەممە": "Thursday", "پ": "Th", "هەینی": "Friday", "هـ": "Fr", "کۆی بەکارهێنان": "Total use", "لە سۆلار و پاتری": "From solar and battery", "تێچوو": "Cost", " تەن": " t", " دار": " trees", "٬": ",", " کم": " km", "هەر 🌳 یەک = ٥ دار. دارێک نزیکەی ٢٢ کگم CO₂ لە ساڵێکدا هەڵدەمژێت، و ئۆتۆمبێلێکی بەنزین نزیکەی ٠٫١٧ کگم بۆ هەر کیلۆمەترێک دەردەکات. سۆلار ": "Each 🌳 = 5 trees. A tree absorbs about 22 kg of CO₂ a year, and a petrol car emits about 0.17 kg per kilometre. Solar supplied ", " کارەبای ماڵەکەی دابین کرد.": " of the home's electricity.", " (ئەمڕۆ)": " (today)", "<span class=\"mut\">کلیک لە ڕۆژێک بکە بۆ بینینی وردەکارییەکانی.<\/span>": "<span class=\"mut\">Click a day to see its details.<\/span>", "✕ داخستنی پیشاندان": "✕ Exit presentation", "فۆتۆن (تیشک)": "Photon (light)", "سیلیکۆنی N": "N-type silicon", "سیلیکۆنی P": "P-type silicon", "شووشە": "Glass", "کانزا": "Metal", "ناوەوەی تاقەیەکی شەمسی": "Inside a solar cell", "هێزی کارەبا": "Electric power", "ڕۆیشتنی ئەلیکترۆن = کارەبا": "Moving electrons = electricity", "خۆر لە نزیکەی یەک کاتژمێر و نیودا ئەوەندە وزە دەدات بە زەوی کە هەموو خەڵکی جیهان لە ساڵێکدا بەکاری دەهێنن.": "In about an hour and a half the Sun gives the Earth as much energy as everyone in the world uses in a year.", "تیشکی خۆر نزیکەی ٨ خولەک و ٢٠ چرکەی پێدەچێت تا لە خۆرەوە دەگاتە زەوی.": "Sunlight takes about 8 minutes and 20 seconds to travel from the Sun to the Earth.", "یەکەم خانەی سۆلاری سیلیکۆن لە ساڵی ١٩٥٤ لە ئەمریکا دروست کرا، و تەنها نزیکەی ⁦٦%⁩ ی تیشکەکەی دەکرد بە کارەبا. ئێستا پانێڵەکان نزیکەی ⁦٢٠%⁩ دەکەن.": "The first silicon solar cell was made in 1954 in the USA, and it turned only about ⁦6%⁩ of the light into electricity. Today's panels manage about ⁦20%⁩.", "سیلیکۆن، کە خانەکانی سۆلاری لێ دروست دەکرێت، لە لمی کوارتز وەردەگیرێت.": "Silicon, which solar cells are made from, comes from quartz sand.", "پانێڵی سۆلار نزیکەی ٢٥ تا ٣٠ ساڵ کار دەکات، و دوای ٢٥ ساڵیش هێشتا نزیکەی ⁦٨٠%⁩ ی بەرهەمی خۆی دەدات.": "A solar panel works for about 25 to 30 years, and after 25 years it still gives about ⁦80%⁩ of its output.", "پانێڵی سۆلار لە هەوای سارددا کاراترە. بۆیە ڕۆژێکی ساماڵی بەهار دەتوانێت لە ڕۆژێکی زۆر گەرمی هاوین باشتر بێت.": "Solar panels work better in cool air. So a clear spring day can beat a very hot summer day.", "هەولێر زیاتر لە ٣٠٠٠ کاتژمێر خۆری لە ساڵێکدا هەیە، کەچی ئەڵمانیا نزیکەی ١٧٠٠ کاتژمێر. لەگەڵ ئەوەشدا ئەڵمانیا یەکێکە لە گەورەترین بەکارهێنەرانی سۆلار لە ئەوروپا.": "Erbil gets more than 3000 hours of sun a year, while Germany gets about 1700. Even so, Germany is one of the biggest users of solar in Europe.", "سووتاندنی یەک لیتر دیزڵ لە مۆلیدەدا نزیکەی ٢٫٧ کگم CO₂ دروست دەکات.": "Burning one litre of diesel in a generator makes about 2.7 kg of CO₂.", "ئێستا کارەبای سۆلار لە زۆربەی وڵاتانی جیهان هەرزانترین ڕێگەی دروستکردنی کارەبای نوێیە.": "Solar is now the cheapest way to build new electricity in most countries of the world.", "وێستگەی مانگی دەستکرد و ڕۆبۆتەکانی سەر مەریخ بە پانێڵی سۆلار کار دەکەن.": "Satellites and the robots on Mars run on solar panels.", " لە ": " of ", "تیشکی خۆر ڕاست و ستوونی لە پانێڵ دەدات. ": "The sunlight hits the panel straight on. ", "باشترین لاری بۆ ئەم وەرزە نزیکەی ⁦": "The best tilt for this season is about ⁦", "°⁩، و بۆ هەموو ساڵ نزیکەی ⁦٣٠°⁩.": "°⁩, and about ⁦30°⁩ for the whole year.", " ڕووی باکوور بەرهەم زۆر کەم دەکاتەوە.": " Facing north cuts the output a lot.", "QR نەکرایەوە، لینکەکە بەکاربهێنە.": "The QR code didn't load, use the link instead.", "☀ ڕووناک": "☀ Light", "☾ تاریک": "☾ Dark", "گۆڕین بۆ دۆخی ڕووناک": "Switch to light mode", "گۆڕین بۆ دۆخی تاریک": "Switch to dark mode", "بێ کارەبا:": "No power:", "هەنگاوی": "Step", "کاتژمێر هات": "hours", "تێچوو:": "Cost:", "بەرهەمی پانێڵەکان:": "Panel output:", "کۆی ساڵ": "Year total", "بەکارهێنان (kWh)": "Use (kWh)", "تێچوو (دینار)": "Cost (IQD)", "CO₂ (کگم)": "CO₂ (kg)", "وزەی ماڵ": "Home energy"}</script>
+<script id="i18n-en" type="application/json">{"🖨 چاپکردن": "🖨 Print", "وانەی ژینگە، شەرحکردن بۆ قوتابیان": "Environment class: explained for students", "وزەی خۆر: کارەبای پاک بۆ ماڵەکانی کوردستان": "Solar energy: clean electricity for homes in Kurdistan", "بە دوگمەی «دواتر» هەنگاو بە هەنگاو شەرحی بکە. هەر هەنگاوێک بەشێکی وێنەکە دیار دەکات و کات و کەشوهەوا خۆی دادەنێت. دەتوانیت دوگمەکانی ← و → ی کیبۆردیش بەکاربهێنیت.": "Use the «Next» button to explain it step by step. Each step highlights part of the picture and sets the time and weather itself. You can also use the ← and → keys.", "شەرح": "Explain", "ماڵەکە": "The home", "🏆 تەحەددا": "🏆 Challenge", "ڕۆژمێر": "Calendar", "تاقەی شەمسی": "Solar cell", "لە تاقەوە بۆ ماڵ": "From panel to home", "ئاراستەی پانێڵ": "Panel direction", "بەراورد": "Compare", "سوود و کەموکوڕی": "Pros and cons", "سەرچاوەکان": "Sources", "١ / ٩": "1 / 9", "شەرحی هەنگاو بە هەنگاو": "Step-by-step explanation", "→ پێشتر": "← Back", "دواتر ←": "Next →", "⛶ پڕکردنەوەی شاشە": "⛶ Full screen", "سیستەمی وزەی ماڵ": "Home energy system", "سۆلار، مۆلیدە، کارەبای حکومی": "Solar, generator, grid power", "٠٩:٣٠": "09:30", "❚❚ وەستان": "❚❚ Pause", "هێواش": "Slow", "ئاسایی": "Normal", "خێرا": "Fast", "کاتی ڕۆژ": "Time of day", "کارەبای حکومی": "Grid power", "بە خشتە": "On schedule", "هەمیشە": "Always on", "بڕاو": "Cut off", "مۆلیدە": "Generator", "ئۆتۆماتیک": "Automatic", "کوژاوە": "Off", "کەشوهەوا": "Weather", "ساماڵ": "Clear", "هەوراوی": "Cloudy", "وەرز": "Season", "بەهار": "Spring", "هاوین": "Summer", "زستان": "Winter", "پانێڵەکان": "Panels", "پاک": "Clean", "تۆزاوی": "Dusty", "قەبارەی سیستەمەکە بگۆڕە": "Change the system size", "٩ ملیۆن دینار": "9 million IQD", "پانێڵی سۆلار": "Solar panels", "٥ kW": "5 kW", "پاتری": "Battery", "١٠ kWh": "10 kWh", "تێچووی کارەبا لە مانگێکدا": "Electricity cost per month", "دینار": "IQD", "بێ سۆلار": "Without solar", "لەگەڵ سۆلار": "With solar", "پاشەکەوت": "Savings", "کارەبای حکومی بە پلە: ٧٢ دینار بۆ یەکەم ٤٠٠ kWh، پاشان ١٠٨، ١٧٥، ٢٦٥ و ٣٥٠، مۆلیدە نزیکەی ١٥ هەزار دینار بۆ هەر ئەمپێرێک لە مانگێکدا (≈ ٢٥٠ دینار بۆ kWh)، سیستەم و دامەزراندن": "Grid power is tiered: 72 IQD for the first 400 kWh, then 108, 175, 265 and 350; the generator costs about 15 thousand IQD per amp a month (≈ 250 IQD per kWh); system and installation", "٩ ملیۆن": "9 million", "بەرهەمی سۆلار": "Solar output", "٠": "0", "ئەمڕۆ: ٠ kWh": "Today: 0 kWh", "بەکارهێنانی ماڵ": "Home use", "ئێستا": "Now", "بەکارهێنان": "Use", "سۆلار": "Solar", "سەرچاوەکانی ئەمڕۆ": "Today's sources", "ئامێرەکانی ماڵ: کلیک بکە بۆ کوژاندنەوە": "Home appliances: click to switch off", "💡 دەزانیت؟": "💡 Did you know?", "دانەیەکی تر ←": "Another one →", "CO₂ ی ئەمڕۆ": "Today's CO₂", "کگم": "kg", "حکومی": "Grid", "ڕێگیری لێکرا بە سۆلار": "Avoided by solar", "بەرامبەرە بە کاری ٠ دار لە ڕۆژێکدا": "Equal to the work of 0 trees in a day", "هەمان ماڵ، لەگەڵ سۆلار و بێ سۆلار": "The same home, with and without solar", "هەمان کات، هەمان ڕۆژ، هەمان ئامێرەکان": "Same time, same day, same appliances", "ئێستا کارەبا لە": "Power now comes from", "ئەمڕۆ تا ئێستا": "Today so far", "پارەی ئەمڕۆ": "Today's cost", "دەست پێبکە": "Start", "سیستەمێک دروست بکە کە لە ڕۆژێکی ساماڵی زستاندا مۆلیدە هەرگیز کار نەکات و ماڵەکە هەرگیز بێ کارەبا نەمێنێت، بە": "Build a system so that on a clear winter day the generator never runs and the home never loses power, for the", "کەمترین پارە": "lowest price", ". سلایدەرەکانی «قەبارەی سیستەم» بگۆڕە، و دەتوانیت هەندێک ئامێر بکوژێنیتەوە. یاسا: سەلاجە و گڵۆپەکان دەبێت هەڵکرابن.": ". Move the «System size» sliders, and you may switch off some appliances. Rule: the fridge and the lights must stay on.", "کلیک لە «دەست پێبکە» بکە.": "Click «Start».", "ڕۆژەکە بە کورتی (٢٤ کاتژمێر)": "The day at a glance (24 hours)", "خۆر": "Sun", "ڕۆژێکی تەواو بە هەمان ڕێکخستنی سەرەوە (وەرز، کەشوهەوا، قەبارەی سیستەم). هێڵی ڕەش کاتی ئێستایە، و دەتوانیت کلیک لە شوێنێکی شریتەکە بکەیت بۆ چوونە ئەو کاتە.": "A whole day with the same settings as above (season, weather, system size). The black line is the current time; click anywhere on the strip to jump to that time.", "ڕۆژمێری بەکارهێنان": "Usage calendar", "ساڵی ٢٠٢٦ بۆ ئەم ماڵە: وەرزەکان، ڕۆژە هەوراوییەکان و خشتەی بڕانی کارەبا لەبەرچاو گیراون. ژمارەکان سیمولەیشنن، نەک خوێندنەوەی کۆنتەری ڕاستەقینە.": "The year 2026 for this home: seasons, cloudy days and the power-cut schedule are included. The numbers are a simulation, not real meter readings.", "مانگ": "Month", "ساڵ": "Year", "☁ ڕۆژی هەوراوی": "☁ Cloudy day", "تاقەی شەمسی چۆن کارەبا دروست دەکات؟": "How does a solar cell make electricity?", "هێزی تیشکی خۆر": "Sunlight strength", "☀ ساماڵ": "☀ Clear", "☁ هەور": "☁ Cloud", "فۆتۆن": "Photon", "لە تاقەکە دەدات": "hits the cell", "ئەلیکترۆن": "Electron", "ئازاد دەبێت": "is set free", "وایەر": "Wire", ": ڕۆیشتنی ئەلیکترۆن = کارەبا": ": moving electrons = electricity", "گڵۆپ": "Bulb", "داگیرسێت": "lights up", "ڕاستەوخۆ (DC)": "Direct (DC)", "ئینڤێرتەر": "Inverter", "گۆڕاو (AC)": "Alternating (AC)", "ماڵ": "Home", "ئاراستە و لاری پانێڵ": "Panel direction and tilt", "لە کوردستان خۆر لە نیوەڕۆدا لە لای باشوورەوەیە. بۆیە پانێڵ باشترە ڕووی لە باشوور بێت و بە پێی وەرز لار بکرێتەوە.": "In Kurdistan the midday sun is in the south. So panels work best facing south, tilted to suit the season.", "باشوور ☀": "South ☀", "باکوور": "North", "لاری پانێڵ:": "Panel tilt:", "ڕووی پانێڵ": "Panel faces", "باشوور": "South", "وەرز (بەرزی خۆر لە نیوەڕۆدا)": "Season (height of the midday sun)", "ئێستا لە نیوەڕۆدا": "Now at midday", "بەرهەمی ساڵانە": "Yearly output", "ژمارەکان خەمڵاندنن بۆ هەولێر (پانی ⁦٣٦°⁩). ئەگەر ڕووی پانێڵ لە ڕۆژهەڵات یان ڕۆژئاوا بێت، نزیکەی ⁦٨٥%⁩ ی باشترین بەرهەمی ساڵانە دەدات.": "Estimates for Erbil (latitude ⁦36°⁩). A panel facing east or west gives about ⁦85%⁩ of the best yearly output.", "بەراوردی سێ سەرچاوەکە": "Comparing the three sources", "سەرچاوە": "Source", "CO₂ بۆ هەر kWh": "CO₂ per kWh", "پیسبوونی هەوا": "Air pollution", "دەنگە دەنگ": "Noise", "بەردەستبوون": "Availability", "٠ لە کاتی کارکردن": "0 while running", "نزیکەی ٠٫٠٥ کگم لە دروستکردن و گواستنەوەی پانێڵەکاندا": "about 0.05 kg from making and shipping the panels", "نییە لە کاتی کارکردن": "None while running", "بێدەنگ": "Silent", "تەنها بە ڕۆژ (پاتری بۆ شەو)": "Daytime only (battery for night)", "نزیکەی ٠٫٧ کگم": "about 0.7 kg", "لە وێستگەکانەوە": "From the power stations", "بێدەنگ لە ماڵ": "Silent at home", "بڕانی بەردەوام": "Frequent cuts", "مۆلیدە (دیزڵ)": "Generator (diesel)", "نزیکەی ١ کگم": "about 1 kg", "زۆر: دووکەڵ، NOx، تەنۆلکە": "High: smoke, NOx, particles", "بەرز": "Loud", "بەپێی سووتەمەنی و ئەمپێر": "Depends on fuel and amps", "ژمارەکان نزیکەیین و بۆ بەراوردکردنن. ڕێژەی CO₂ بەپێی جۆری وێستگە و تەمەنی مۆلیدە دەگۆڕێت.": "The numbers are approximate and for comparison. CO₂ depends on the type of power station and the age of the generator.", "ساڵێک سۆلار بۆ ژینگە": "A year of solar for the environment", "ئەم ماڵە لە ساڵی ٢٠٢٦دا بە هۆی سۆلارەوە ئەوەندە CO₂ ی کەمتر دەرکرد (بە پێی ڕۆژمێرەکەی سەرەوە):": "Because of solar, this home released this much less CO₂ in 2026 (based on the calendar above):", "CO₂ ی کەمتر": "Less CO₂", "وەک کاری دار": "Like the work of trees", "وەک لێخوڕینی ئۆتۆمبێل": "Like driving a car", "سوودەکان": "Pros", "بێ دووکەڵ": "No smoke", "CO₂ دەرناکات": "No CO₂", "نە دەنگ، نە بۆن": "No noise, no smell", "سووتەمەنی ناوێت": "No fuel needed", "خۆر بێبەرامبەرە": "Sunshine is free", "٣٧٥٠ کاتژمێر": "3750 hours", "خۆر لە ساڵێکدا لە هەولێر": "of sun a year in Erbil", "کەموکوڕییەکان": "Cons", "تێچووی سەرەتا": "Upfront cost", "نزیکەی ٩ ملیۆن دینار": "about 9 million IQD", "شەو و هەور": "Night and clouds", "بەرهەم کەم دەبێت": "Output drops", "ڕیسایکلی پاتری": "Battery recycling", "فڕێی مەدە": "Don't throw it away", "تۆز و خۆڵ": "Dust and sand", "پاککردنەوەی دەوێت": "Needs cleaning", "نرخی کارەبای حکومی (پلەکانی ٧٢ تا ٣٥٠ دینار):": "Grid electricity price (tiers from 72 to 350 IQD):", "Peregraf, “24-Hour Electricity Tariffs Announced”, ٢٠٢٥.": "Peregraf, “24-Hour Electricity Tariffs Announced”, 2025.", "پرۆگرامی ڕووناکی و کارەبای ٢٤ کاتژمێر:": "The Runaki program and 24-hour power:", "نرخی ئەمپێری مۆلیدە لە هەولێر:": "Generator amp prices in Erbil:", "نرخی ئەمپێر لە کەرکووک (١٥ هەزار دینار):": "Amp price in Kirkuk (15 thousand IQD):", "CO₂ ی سۆلار لە ماوەی تەمەنیدا (نزیکەی ٠٫٠٥ کگم بۆ kWh):": "Lifetime CO₂ of solar (about 0.05 kg per kWh):", "IPCC, Fifth Assessment Report, Working Group III, Annex III، ٢٠١٤.": "IPCC, Fifth Assessment Report, Working Group III, Annex III, 2014.", "کاتژمێرەکانی خۆر لە هەولێر (زیاتر لە ٣٠٠٠ کاتژمێر لە ساڵێکدا):": "Sunshine hours in Erbil (over 3000 hours a year):", "Climate-Data.org, “Erbil climate” (نزیکەی ٣٧٥٠ کاتژمێر).": "Climate-Data.org, “Erbil climate” (about 3750 hours).", "ئەو ژمارانەی خەمڵاندنن": "Numbers that are estimates", "CO₂ ی مۆلیدە (نزیکەی ١ کگم بۆ kWh):": "Generator CO₂ (about 1 kg per kWh):", "سووتاندنی یەک لیتر دیزڵ نزیکەی ٢٫٧ کگم CO₂ دروست دەکات، و مۆلیدەیەکی بچووک بۆ هەر kWh نزیکەی ٠٫٣ تا ٠٫٤ لیتر دەسووتێنێت.": "Burning one litre of diesel makes about 2.7 kg of CO₂, and a small generator burns about 0.3 to 0.4 litres per kWh.", "CO₂ ی کارەبای حکومی (نزیکەی ٠٫٧ کگم بۆ kWh):": "Grid CO₂ (about 0.7 kg per kWh):", "بۆ وێستگەی گاز و نەوت، کە زۆربەی کارەبای عێراق و هەرێم لەوانەوە دێت.": "For gas and oil power stations, which supply most electricity in Iraq and the Kurdistan Region.", "دار:": "Trees:", "دارێک نزیکەی ٢٠ تا ٢٥ کگم CO₂ لە ساڵێکدا هەڵدەمژێت (نزیکەی ٠٫٠٦ کگم لە ڕۆژێکدا).": "A tree absorbs about 20 to 25 kg of CO₂ a year (about 0.06 kg a day).", "بەکارهێنانی ماڵ، قەبارەی سیستەم و نرخی دامەزراندن (٩ ملیۆن دینار):": "Home use, system size and installation price (9 million IQD):", "نموونەیین بۆ ماڵێکی ئاسایی، نەک خوێندنەوەی ماڵێکی دیاریکراو.": "Examples for a typical home, not readings from a particular home.", "ئەم پەڕەیە دروستکراوە لەلایەن": "This page was made by", "لەوەند کامەران ابراهیم": "Lawand Kamaran Ibrahim", "پرۆجێکتی وانەی ژینگە، وزەی خۆر بۆ ماڵەکانی کوردستان، ٢٠٢٦": "Environment class project: solar energy for homes in Kurdistan, 2026", "بە مۆبایلەکەت وێنەی بگرە": "Scan it with your phone", "داخستن": "Close", "ناوەڕۆکی پەڕەکە": "Page contents", "پیشاندان لە پۆلدا (F)": "Present in class (F)", "نەخشەی سیستەمی وزە": "Map of the energy system", "سۆلار، مۆلیدە، کارەبای حکومی و ماڵ": "Solar, generator, grid power and the home", "خێرایی": "Speed", "قەبارەی سیستەم": "System size", "تێچووی کارەبا": "Electricity cost", "ئامێرەکانی ماڵ": "Home appliances", "دەزانیت؟": "Did you know?", "کاریگەری ژینگەیی": "Environmental impact", "کلیک بکە بۆ چوونە ئەو کاتە": "Click to jump to that time", "پیشاندان": "View", "مانگی پێشوو": "Previous month", "مانگی داهاتوو": "Next month", "تیشکی خۆر (فۆتۆن) لە تاقەی شەمسی دەدات، ئەلیکترۆن ئازاد دەبێت و بە وایەردا دەڕوات و گڵۆپەکە داگیرسێنێت": "Sunlight (photons) hits the solar cell, an electron is set free, travels through the wire and lights the bulb", "تاقەی شەمسی کارەبای DC دەدات، ئینڤێرتەر دەیکات بە AC و دەچێتە ماڵ، زیادەکەشی دەچێتە پاتری": "The solar panel gives DC power, the inverter turns it into AC for the home, and the extra goes into the battery", "ئامێرێکە کارەبای ڕاستەوخۆ (DC) ی پانێڵ و پاتری دەگۆڕێت بۆ کارەبای گۆڕاو (AC)، کە ئامێرەکانی ماڵ پێی کار دەکەن.": "A device that turns the direct current (DC) from the panels and battery into alternating current (AC), which home appliances run on.", "بچووکترین پارچەی بارگەی کارەبا. کاتێک ئەلیکترۆنەکان بە وایەردا دەڕۆن، کارەبا دروست دەبێت.": "The smallest carrier of electric charge. When electrons flow through a wire, that is electricity.", "پارچەیەکی زۆر بچووکی ڕووناکی. تیشکی خۆر لە ملیارەها فۆتۆن پێکدێت کە وزە هەڵدەگرن.": "A tiny packet of light. Sunlight is made of billions of photons that carry energy.", "ئەمپێر": "amp", "یەکەی تەوژمی کارەبا. لە کوردستان پارەی مۆلیدە بە ئەمپێر دەدرێت: هەر ئەمپێرێک نزیکەی ٢٢٠ وات.": "The unit of electric current. In Kurdistan generator power is paid per amp: each amp is about 220 watts.", "دووەم ئۆکسیدی کاربۆن: ئەو گازەی کە کاتێک نەوت، گاز یان دیزڵ دەسووتێت دروست دەبێت و زەوی گەرم دەکات.": "Carbon dioxide: the gas made when oil, gas or diesel burns, which warms the Earth.", "کیلۆوات کاتژمێر: بڕی وزە. ئامێرێکی ١٠٠٠ وات بۆ یەک کاتژمێر = ١ kWh. پارەی کارەبا بە kWh حیساب دەکرێت.": "Kilowatt-hour: an amount of energy. A 1000-watt device running for one hour = 1 kWh. Electricity bills are counted in kWh.", "کیلۆوات: هێز، واتە لەم ساتەدا چەند کارەبا بەکاردێت یان دروست دەبێت. ١ kW = ١٠٠٠ وات، وەک ١٠ گڵۆپی ١٠٠ وات.": "Kilowatt: power, meaning how much electricity is used or made right now. 1 kW = 1000 watts, like ten 100-watt bulbs.", "کارەبای ڕاستەوخۆ: ئەلیکترۆنەکان تەنها بە یەک ئاراستە دەڕۆن. پانێڵ و پاتری کارەبای DC دەدەن.": "Direct current: electrons flow in one direction only. Panels and batteries give DC.", "کارەبای گۆڕاو: ئاراستەی کارەبا ٥٠ جار لە چرکەیەکدا دەگۆڕێت. کارەبای ماڵ و حکومەت AC ە.": "Alternating current: the direction changes 50 times a second. Home and grid power is AC.", "سەلاجە": "Fridge", "سپلیت": "Split AC", "ئاوگەرمکەر": "Water heater", "غەسالە و ئوتو": "Washer and iron", "گڵۆپەکان": "Lights", "تەلەفزیۆن": "TV", "ڕاوتەر و شەحن": "Router and chargers", " ملیۆن": " million", " هەزار": " thousand", " دینار": " IQD", "سیستەمەکە لە نزیکەی ": "The system pays for itself in about ", " ساڵدا پارەی خۆی دەداتەوە": " years", " (ئەگەر هەموو ڕۆژێک هەوراوی بێت)": " (if every day were cloudy)", "شەو": "Night", "بەیانی": "Morning", "نیوەڕۆ": "Midday", "ئێوارە": "Evening", "پاتری|": "Battery|", "پاتری|نییە": "Battery|none", "حکومی|": "Grid|", "هەیە": "on", "بڕاوە": "cut", "سۆلار|": "Solar|", "مۆلیدە|": "Generator|", "ماڵ|": "Home|", "کارەبای حکومی هاتووە": "Grid power is on", "کارەبای حکومی بڕاوە": "Grid power is cut", "سۆلار ": "Solar gives ", " kW دەدات بە ماڵ": " kW to the home", "کارەبای حکومی پاتری بارگاوی دەکات ": "Grid is charging the battery at ", "گەرما: پانێڵ ": "Heat: panels are ", " کەمتر کارا دەبێت": " less efficient", "زستان: خۆر نزمە و ڕۆژ کورتە": "Winter: low sun and short days", "تۆز: بەرهەمی پانێڵ ": "Dust: panel output is down by ", " کەم بووە": "", "پاتری بەکاردێت": "Battery in use", "مۆلیدە کار دەکات": "Generator running", "کارەبا بەشی ماڵ ناکات": "Not enough power for the home", "کارەبا دەبڕێت لە ": "Power cuts at ", "کارەبا دێتەوە لە ": "Power returns at ", "کارەبای حکومی ٢٤ کاتژمێر": "Grid power 24 hours", "کارەبای حکومی بە تەواوی بڕاوە": "Grid power fully cut", "ئەمڕۆ: ": "Today: ", "نییە": "None", "بارگاوی دەبێت بە ": "Charging at ", "خاڵی دەبێتەوە بە ": "Discharging at ", "وەستاوە": "Idle", "<small>کگم<\/small>": "<small>kg<\/small>", "بەرامبەرە بە کاری ": "Equal to the work of ", " دار لە ڕۆژێکدا": " trees in a day", "▶ لێدان": "▶ Play", "بێ پاتری": "No battery", "هیچ": "None", "سپلیت (گەرمکردنەوە)": "Split AC (heating)", "سپلیت (فێنککردنەوە)": "Split AC (cooling)", " kWh لە ڕۆژێکدا": " kWh a day", "✗ سەلاجە و گڵۆپەکان دەبێت هەڵکرابن، ئەمە یاساکەیە.": "✗ The fridge and lights must stay on, that's the rule.", "✗ دەبێت لانی کەم ١ kW سۆلار هەبێت.": "✗ You need at least 1 kW of solar.", "✔ سەرکەوتوو بوویت! مۆلیدە هەرگیز کار ناکات. نرخی سیستەمەکەت ": "✔ You did it! The generator never runs. Your system costs ", " دینارە.": " IQD.", " 🎉 ئەمە باشترین ئەنجامتە!": " 🎉 That's your best result!", "✗ هێشتا نا: مۆلیدە ": "✗ Not yet: the generator runs ", " کاتژمێر کار دەکات": " hours", " و ": " and ", " کاتژمێر بێ کارەبا": " hours with no power", ". نرخی ئێستا: ": ". Current price: ", " دینار.": " IQD.", "باشترین ئەنجامی تۆ: ": "Your best result: ", "↺ دووبارە": "↺ Again", "بێ کارەبا!": "No power!", "، ": ", ", "کار دەکات 💨": "Running 💨", "حکومی ": "Grid ", "، مۆلیدە ": ", generator ", " کگم": " kg", "سۆلار ئەمڕۆ تا ئێستا نزیکەی ": "So far today solar has saved about ", " دینار و ": " IQD and ", " کگم CO₂ ی پاشەکەوت کردووە.": " kg of CO₂.", "هێشتا جیاوازییەکی ئەوتۆ نییە.": "No real difference yet.", "کارەبای حکومی ": "Grid power ", " کاتژمێر، مۆلیدە ": " hours, generator ", " کاتژمێر": " hours", "، بێ کارەبا ": ", no power ", "مۆلیدە ڕۆژانە نزیکەی ": "Each day the generator runs about ", "مۆلیدە پێویست ناکات": "No generator needed", "، و ": ", and ", "ماڵێک و سێ سەرچاوەی کارەبا": "A home with three power sources", "ئەم ماڵە لە سێ شوێنەوە کارەبا وەردەگرێت: پانێڵی سۆلار (لای ڕاست)، کارەبای حکومی (تاوەرەکەی سەرەوە) و مۆلیدە (لای چەپ). هێڵە ڕەنگاوڕەنگەکانی سەر زەوی پیشان دەدەن کارەبا بە کام ئاراستەدا دەڕوات.": "This home gets electricity from three places: solar panels (right), the government grid (the tower at the top) and a generator (left). The coloured lines on the ground show which way the power is flowing.", "پانێڵەکان لە خانەی سیلیکۆن دروستکراون. کاتێک تیشکی خۆر بەریان دەکەوێت، کارەبا دروست دەکەن بێ ئەوەی هیچ شتێک بسووتێنن. بۆیە دووکەڵ و گازی CO₂ دروست ناکەن. لە نیوەڕۆدا زۆرترین کارەبا دەدەن.": "The panels are made of silicon cells. When sunlight hits them they make electricity without burning anything, so they make no smoke and no CO₂. They give the most power at midday.", "ئینڤێرتەر و پاتری": "Inverter and battery", "پانێڵ کارەبای DC دروست دەکات، بەڵام ئامێرەکانی ماڵ کارەبای AC بەکاردەهێنن. ئینڤێرتەر (سندوقە بچووکەکە) ئەمە دەگۆڕێت. کارەبای زیادە دەچێتە ناو پاتری (سندوقە گەورەکە) بۆ شەو. سەیری کارتی «پاتری» بکە کە چۆن پڕ دەبێت.": "Panels make DC power, but home appliances use AC. The inverter (the small box) converts it. Extra power goes into the battery (the big box) for the night. Watch the «Battery» card fill up.", "ئەم کارەبایە لە وێستگەکانی بەرهەمهێنانەوە دێت کە گاز یان نەوت دەسووتێنن. بۆ هەر کیلۆوات‌کاتژمێرێک نزیکەی ٠٫٧ کگم گازی CO₂ دەچێتە ناو هەواوە. لە کوردستان زۆرجار بە خشتە دێت و دەبڕێت.": "This electricity comes from power stations that burn gas or oil. Each kilowatt-hour puts about 0.7 kg of CO₂ into the air. In Kurdistan it often comes and goes on a schedule.", "بڕانی کارەبا و مۆلیدە": "Power cuts and the generator", "کاتێک کارەبای حکومی دەبڕێت، سەرەتا پاتری ماڵەکە بەڕێوە دەبات. کاتێک پاتری دەگاتە ⁦٥٠%⁩، مۆلیدە دەکەوێتە کار و تا کارەبای حکومی دێتەوە کار دەکات. مۆلیدە دیزڵ دەسووتێنێت: دووکەڵ، بۆنی خراپ، دەنگە دەنگ، و نزیکەی ١ کگم CO₂ بۆ هەر kWh. ئەمە پیسترین سەرچاوەکەیە.": "When the grid power is cut, the battery runs the home first. When the battery reaches ⁦50%⁩, the generator starts and runs until the grid comes back. The generator burns diesel: smoke, bad smell, noise, and about 1 kg of CO₂ per kWh. It is the dirtiest source.", "شەو: پاتری کار دەکات": "Night: the battery takes over", "شەوان پانێڵەکان کارەبا دروست ناکەن. بەڵام ئەو کارەبایەی بە ڕۆژ لە پاتریدا هەڵگیرا، ئێستا ماڵەکە ڕووناک دەکاتەوە. نە مۆلیدە پێویستە و نە دووکەڵ دروست دەبێت.": "At night the panels make no power. But the electricity stored in the battery during the day now lights the home. No generator is needed and no smoke is made.", "ڕۆژی هەوراوی": "A cloudy day", "هەور ڕێگری لە تیشکی خۆر دەکات، بۆیە بەرهەمی پانێڵەکان زۆر کەم دەبێتەوە (لێرەدا بۆ نزیکەی ⁦٣٥%⁩). لەبەر ئەوە ماڵەکان هێشتا پێویستیان بە سەرچاوەیەکی یەدەگ هەیە.": "Clouds block the sunlight, so panel output falls a lot (here to about ⁦35%⁩). That is why homes still need a backup source.", "سویچ و ڕیزبەندی سەرچاوەکان": "The switch and the order of sources", "سندوقە خۆڵەمێشییەکەی ناوەڕاست سویچی ئۆتۆماتیکە. یەکەم جار سۆلار بەکاردەهێنێت، پاشان کارەبای حکومی. کاتێک کارەبای حکومی دەبڕێت، پاتری کار دەکات. کاتێک پاتری دەگاتە ⁦٥٠%⁩، مۆلیدە دەکەوێتە کار و کاتێک کارەبا دێتەوە دەکوژێتەوە. هەرچەند سۆلار زیاتر بێت، مۆلیدە کەمتر کار دەکات.": "The grey box in the middle is an automatic switch. It uses solar first, then grid power. When the grid is cut, the battery runs. When the battery reaches ⁦50%⁩, the generator starts, and it stops when the grid returns. The more solar, the less the generator runs.", "ئەنجام: بۆچی سۆلار باشترە بۆ ژینگە؟": "Conclusion: why is solar better for the environment?", "سۆلار هیچ گازێکی گەرمکەری زەوی دروست ناکات، هەوای شار پاک دەکاتەوە و دەنگە دەنگی مۆلیدە نامێنێت. کوردستان ساڵانە زیاتر لە ٣٠٠٠ کاتژمێر خۆری هەیە. کارتەکانی تەنیشت وێنەکە پیشان دەدەن چەند پارە پاشەکەوت دەکرێت و ئەمڕۆ چەند گاز ڕێگری لێکرا.": "Solar makes no greenhouse gas, cleans the city air and silences the generators. Kurdistan has more than 3000 hours of sun a year. The cards beside the picture show how much money is saved and how much gas was avoided today.", "لە سەرەتاوە ↺": "From the start ↺", "کانوونی دووەم": "January", "شوبات": "February", "ئازار": "March", "نیسان": "April", "ئایار": "May", "حوزەیران": "June", "تەممووز": "July", "ئاب": "August", "ئەیلوول": "September", "تشرینی یەکەم": "October", "تشرینی دووەم": "November", "کانوونی یەکەم": "December", "شەممە": "Saturday", "ش": "Sa", "یەکشەممە": "Sunday", "ی": "Su", "دووشەممە": "Monday", "د": "Mo", "سێشەممە": "Tuesday", "س": "Tu", "چوارشەممە": "Wednesday", "چ": "We", "پێنجشەممە": "Thursday", "پ": "Th", "هەینی": "Friday", "هـ": "Fr", "کۆی بەکارهێنان": "Total use", "لە سۆلار و پاتری": "From solar and battery", "تێچوو": "Cost", " تەن": " t", " دار": " trees", "٬": ",", " کم": " km", "هەر 🌳 یەک = ٥ دار. دارێک نزیکەی ٢٢ کگم CO₂ لە ساڵێکدا هەڵدەمژێت، و ئۆتۆمبێلێکی بەنزین نزیکەی ٠٫١٧ کگم بۆ هەر کیلۆمەترێک دەردەکات. سۆلار ": "Each 🌳 = 5 trees. A tree absorbs about 22 kg of CO₂ a year, and a petrol car emits about 0.17 kg per kilometre. Solar supplied ", " کارەبای ماڵەکەی دابین کرد.": " of the home's electricity.", " (ئەمڕۆ)": " (today)", "<span class=\"mut\">کلیک لە ڕۆژێک بکە بۆ بینینی وردەکارییەکانی.<\/span>": "<span class=\"mut\">Click a day to see its details.<\/span>", "✕ داخستنی پیشاندان": "✕ Exit presentation", "فۆتۆن (تیشک)": "Photon (light)", "سیلیکۆنی N": "N-type silicon", "سیلیکۆنی P": "P-type silicon", "شووشە": "Glass", "کانزا": "Metal", "ناوەوەی تاقەیەکی شەمسی": "Inside a solar cell", "هێزی کارەبا": "Electric power", "ڕۆیشتنی ئەلیکترۆن = کارەبا": "Moving electrons = electricity", "خۆر لە نزیکەی یەک کاتژمێر و نیودا ئەوەندە وزە دەدات بە زەوی کە هەموو خەڵکی جیهان لە ساڵێکدا بەکاری دەهێنن.": "In about an hour and a half the Sun gives the Earth as much energy as everyone in the world uses in a year.", "تیشکی خۆر نزیکەی ٨ خولەک و ٢٠ چرکەی پێدەچێت تا لە خۆرەوە دەگاتە زەوی.": "Sunlight takes about 8 minutes and 20 seconds to travel from the Sun to the Earth.", "یەکەم خانەی سۆلاری سیلیکۆن لە ساڵی ١٩٥٤ لە ئەمریکا دروست کرا، و تەنها نزیکەی ⁦٦%⁩ ی تیشکەکەی دەکرد بە کارەبا. ئێستا پانێڵەکان نزیکەی ⁦٢٠%⁩ دەکەن.": "The first silicon solar cell was made in 1954 in the USA, and it turned only about ⁦6%⁩ of the light into electricity. Today's panels manage about ⁦20%⁩.", "سیلیکۆن، کە خانەکانی سۆلاری لێ دروست دەکرێت، لە لمی کوارتز وەردەگیرێت.": "Silicon, which solar cells are made from, comes from quartz sand.", "پانێڵی سۆلار نزیکەی ٢٥ تا ٣٠ ساڵ کار دەکات، و دوای ٢٥ ساڵیش هێشتا نزیکەی ⁦٨٠%⁩ ی بەرهەمی خۆی دەدات.": "A solar panel works for about 25 to 30 years, and after 25 years it still gives about ⁦80%⁩ of its output.", "پانێڵی سۆلار لە هەوای سارددا کاراترە. بۆیە ڕۆژێکی ساماڵی بەهار دەتوانێت لە ڕۆژێکی زۆر گەرمی هاوین باشتر بێت.": "Solar panels work better in cool air. So a clear spring day can beat a very hot summer day.", "هەولێر زیاتر لە ٣٠٠٠ کاتژمێر خۆری لە ساڵێکدا هەیە، کەچی ئەڵمانیا نزیکەی ١٧٠٠ کاتژمێر. لەگەڵ ئەوەشدا ئەڵمانیا یەکێکە لە گەورەترین بەکارهێنەرانی سۆلار لە ئەوروپا.": "Erbil gets more than 3000 hours of sun a year, while Germany gets about 1700. Even so, Germany is one of the biggest users of solar in Europe.", "سووتاندنی یەک لیتر دیزڵ لە مۆلیدەدا نزیکەی ٢٫٧ کگم CO₂ دروست دەکات.": "Burning one litre of diesel in a generator makes about 2.7 kg of CO₂.", "ئێستا کارەبای سۆلار لە زۆربەی وڵاتانی جیهان هەرزانترین ڕێگەی دروستکردنی کارەبای نوێیە.": "Solar is now the cheapest way to build new electricity in most countries of the world.", "وێستگەی مانگی دەستکرد و ڕۆبۆتەکانی سەر مەریخ بە پانێڵی سۆلار کار دەکەن.": "Satellites and the robots on Mars run on solar panels.", " لە ": " of ", "تیشکی خۆر ڕاست و ستوونی لە پانێڵ دەدات. ": "The sunlight hits the panel straight on. ", "باشترین لاری بۆ ئەم وەرزە نزیکەی ⁦": "The best tilt for this season is about ⁦", "°⁩، و بۆ هەموو ساڵ نزیکەی ⁦٣٠°⁩.": "°⁩, and about ⁦30°⁩ for the whole year.", " ڕووی باکوور بەرهەم زۆر کەم دەکاتەوە.": " Facing north cuts the output a lot.", "QR نەکرایەوە، لینکەکە بەکاربهێنە.": "The QR code didn't load, use the link instead.", "☀ ڕووناک": "☀ Light", "☾ تاریک": "☾ Dark", "گۆڕین بۆ دۆخی ڕووناک": "Switch to light mode", "گۆڕین بۆ دۆخی تاریک": "Switch to dark mode", "بێ کارەبا:": "No power:", "هەنگاوی": "Step", "کاتژمێر هات": "hours", "تێچوو:": "Cost:", "بەرهەمی پانێڵەکان:": "Panel output:", "کۆی ساڵ": "Year total", "بەکارهێنان (kWh)": "Use (kWh)", "تێچوو (دینار)": "Cost (IQD)", "CO₂ (کگم)": "CO₂ (kg)", "وزەی ماڵ": "Home energy", "وانەی ژینگە": "Environment class", "ببینە ماڵێک چۆن لە سۆلار، پاتری، مۆلیدە و کارەبای حکومی کارەبا وەردەگرێت.": "See how a home gets its electricity from solar, a battery, a generator and the grid.", "▶ دەست پێبکە": "▶ Start the lesson", "زیاتر": "More", "📖 وانە": "📖 Lesson", "🧪 تاقیکردنەوە": "🧪 Explore", "📊 داتا": "📊 Data", "بەشەکانی پەڕەکە": "Page sections"}</script>
 <script>
 // ---------- language: Kurdish (default) or English ----------
 (function(){
   let lang='ku';
   try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ku')localStorage.setItem('lang',q);lang=q||localStorage.getItem('lang')||'ku';}catch(e){}
   window.LANG=lang; window.EN=null;
+  {const h=location.hash.slice(1);document.body.dataset.tab=['explore','data'].includes(h)?h:'lesson';}
   if(lang==='en'){try{window.EN=JSON.parse(document.getElementById('i18n-en').textContent);}catch(e){window.EN=null;}}
   window.__t=s=>(window.EN&&window.EN[s]!=null)?window.EN[s]:s;
   if(!window.EN)return;
@@ -940,6 +974,7 @@ const ku=(s)=>window.EN?String(s):String(s).replace(/[0-9]/g,d=>KD[d]).replace(/
 // percent with a Latin % kept on the number's right: the Arabic ٪ sign reads like an extra zero at small sizes
 const pct=n=>'⁦'+ku(n)+'%⁩';
 const f1=(n)=>ku(n.toFixed(1));
+const setH=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h;}}; // only touch the page when the text really changed
 const K=28, C=Math.cos(Math.PI/6)*K, S=Math.sin(Math.PI/6)*K;
 const P=(x,y,z=0)=>[(x-y)*C,(x+y)*S-z*K];
 const pts=a=>a.map(p=>P(...p).map(n=>n.toFixed(1)).join(',')).join(' ');
@@ -1329,7 +1364,7 @@ function render(){
   if(r.dis>.05) h+=pill('p-ok',__t('پاتری بەکاردێت'));
   if(r.gen>.02) h+=pill('p-warn',__t('مۆلیدە کار دەکات'));
   if(r.unmet>.05) h+=pill('p-bad',__t('کارەبا بەشی ماڵ ناکات'));
-  $('status').innerHTML=h;
+  setH($('status'),h);
   if(st.gridMode==='schedule'){const nx=(Math.floor(t/4)+1)*4;$('next').textContent=(r.g?__t('کارەبا دەبڕێت لە '):__t('کارەبا دێتەوە لە '))+fmtT(nx%24);}
   else $('next').textContent=st.gridMode==='on'?__t('کارەبای حکومی ٢٤ کاتژمێر'):__t('کارەبای حکومی بە تەواوی بڕاوە');
   // stat cards
@@ -1353,8 +1388,8 @@ function render(){
   // mix
   const d=st.day, rows=[[__t('سۆلار'),d.sol,'var(--solar)'],[__t('پاتری'),d.bat,'var(--batt)'],[__t('حکومی'),d.grd,'var(--grid)'],[__t('مۆلیدە'),d.gen,'var(--gen)']];
   const tot=Math.max(.01,d.sol+d.bat+d.grd+d.gen);
-  $('mix').innerHTML=rows.map(([n,v,c])=>`<div class="r"><span>${n}</span><div class="bar"><span style="width:${(v/tot*100).toFixed(1)}%;background:${c}"></span></div><b>${f1(v)}</b></div>`).join('')+
-    (d.unmet>.05?`<div class="mut" style="color:var(--load)">${__t('بێ کارەبا:')} ${f1(d.unmet)} kWh</div>`:'');
+  setH($('mix'),rows.map(([n,v,c])=>`<div class="r"><span>${n}</span><div class="bar"><span style="width:${(v/tot*100).toFixed(1)}%;background:${c}"></span></div><b>${f1(v)}</b></div>`).join('')+
+    (d.unmet>.05?`<div class="mut" style="color:var(--load)">${__t('بێ کارەبا:')} ${f1(d.unmet)} kWh</div>`:''));
   $('time').value=t.toFixed(2);
   drawTL(); $('tlCur').setAttribute('x1',tx(t)); $('tlCur').setAttribute('x2',tx(t)); renderCompare(r);
   // environmental impact (approximate factors)
@@ -1370,6 +1405,12 @@ function render(){
 
 // ---------- loop ----------
 let last=performance.now();
+let lastRender=-1e9,liveOnScreen=1;
+if('IntersectionObserver' in window){const seen=new Map();liveOnScreen=0;
+  const io=new IntersectionObserver(es=>{es.forEach(e=>seen.set(e.target,e.isIntersecting));liveOnScreen=[...seen.values()].filter(Boolean).length;});
+  ['stage','side-by-side','timeline'].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el);});
+  const sd=document.querySelector('.side');if(sd)io.observe(sd);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastRender=-1e9;});
 function frame(now){
   const dtReal=Math.min(.1,(now-last)/1000); last=now;
   if(st.play){
@@ -1378,7 +1419,9 @@ function frame(now){
       if(st.t>=24){st.t-=24;st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0};st.dayNo={grd:0,gen:0,unmet:0};st.hist=[];st.slot=-1;}
       integrate(step);dt-=step;}
   }else st.cur=compute(st.t,0.05);
-  render();
+  // the simulation keeps running, but the page is only redrawn about 11 times a second,
+  // and not at all while the tab is hidden or none of the live parts are on screen
+  if(!document.hidden&&liveOnScreen>0&&now-lastRender>=90){lastRender=now;render();}
   requestAnimationFrame(frame);
 }
 
@@ -1444,7 +1487,7 @@ function checkChallenge(){
 }
 $('chStart').addEventListener('click',()=>{chOn=true;$('chStart').textContent=__t('↺ دووبارە');
   st.season='winter';st.cloudy=false;st.gridMode='schedule';st.genMode='auto';syncSeg('season','winter');syncSeg('weather','clear');syncSeg('gridMode','schedule');syncSeg('genMode','auto');
-  const t0=st.t;seed();st.t=t0;st.cur=null;renderAppl();checkChallenge();$('sim').scrollIntoView({behavior:'smooth',block:'start'});});
+  const t0=st.t;seed();st.t=t0;st.cur=null;renderAppl();checkChallenge();$('stage').scrollIntoView({behavior:'smooth',block:'start'});});
 {const b=chBestGet();if(b)$('chBest').textContent=__t('باشترین ئەنجامی تۆ: ')+fmtIQD(b)+__t(' دینار');}
 
 // ---------- with and without solar, side by side ----------
@@ -1544,6 +1587,8 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight'){e.preventDefault();applyStep(gi-1);}
 });
 applyStep(0);
+$('ctaStart').addEventListener('click',()=>{if(window.setTab)setTab('lesson');applyStep(0);st.play=true;syncPlay();
+  $('stage').scrollIntoView({behavior:'smooth',block:'start'});});
 ['.pvsteps','.pflbl','#compare','#year-co2','.money .note','#tilt','#timeline .note','.side .stat .head'].forEach(q=>document.querySelectorAll(q).forEach(linkTerms));
 
 // ---------- usage calendar (simulated year 2026) ----------
@@ -1650,7 +1695,7 @@ renderCal();
 
 // ---------- classroom fullscreen ----------
 const fsBtn=$('fsBtn');
-function setPresent(on){document.body.classList.toggle('present',on);fsBtn.setAttribute('aria-pressed',on?'true':'false');
+function setPresent(on){if(on&&window.setTab)setTab('lesson');document.body.classList.toggle('present',on);fsBtn.setAttribute('aria-pressed',on?'true':'false');
   fsBtn.textContent=on?__t('✕ داخستنی پیشاندان'):__t('⛶ پڕکردنەوەی شاشە');for(const k in lblCache) delete lblCache[k];}
 fsBtn.addEventListener('click',()=>{
   const on=!document.body.classList.contains('present');
@@ -1876,17 +1921,24 @@ lb.addEventListener('click',()=>{const u=new URL(location.href);u.searchParams.s
 })();
 </script>
 <script>
-// ---------- contents bar: smooth jump + highlight the section in view ----------
+// ---------- three tabs: lesson, explore, data ----------
 (function(){
-const toc=document.getElementById('toc');if(!toc)return;
-const links=[...toc.querySelectorAll('a')],targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-toc.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const t=document.getElementById(a.getAttribute('href').slice(1));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});setActive(links.indexOf(a));});
-let cur=-1;
-function setActive(i){if(i===cur||i<0)return;cur=i;links.forEach((a,k)=>a.setAttribute('aria-current',k===i?'true':'false'));
-  const a=links[i],r=a.getBoundingClientRect(),tr=toc.getBoundingClientRect();if(r.left<tr.left||r.right>tr.right)toc.scrollBy({left:r.left-tr.left-(tr.width-r.width)/2,behavior:'auto'});}
-function update(){const y=90;let best=0;targets.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top-y<=0)best=i;});setActive(best);}
-addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
+const toc=document.getElementById('toc'),tabs=[...toc.querySelectorAll('[role="tab"]')],T=['lesson','explore','data'];
+window.setTab=t=>{if(!T.includes(t))t='lesson';document.body.dataset.tab=t;
+  tabs.forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;});
+  try{history.replaceState(null,'','#'+t);}catch(e){}
+  dispatchEvent(new Event('resize'));};
+toc.addEventListener('click',e=>{const b=e.target.closest('[role="tab"]');if(!b)return;setTab(b.dataset.t);
+  const top=document.querySelector('.proj').getBoundingClientRect().bottom+scrollY;if(scrollY>top)scrollTo({top});});
+toc.addEventListener('keydown',e=>{const i=tabs.indexOf(document.activeElement);if(i<0)return;
+  const d=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(!d)return;e.preventDefault();e.stopPropagation();
+  const n=tabs[(i+(document.documentElement.dir==='ltr'?-d:d)+tabs.length)%tabs.length];n.focus();n.click();});
+// a link like #challenge opens the tab that holds it
+const h=location.hash.slice(1),el=h&&!T.includes(h)?document.getElementById(h):null,own=el&&el.closest('[data-tab]');
+setTab(T.includes(h)?h:own?own.dataset.tab.split(' ')[0]:(document.body.dataset.tab||'lesson'));
+if(el)setTimeout(()=>el.scrollIntoView(),60);
+// close the ⋯ menu when clicking elsewhere
+document.addEventListener('click',e=>{const m=document.querySelector('.more');if(m&&m.open&&!e.target.closest('.more'))m.open=false;});
 })();
 </script>
 </body>
