@@ -1316,7 +1316,7 @@ function skyAt(t,cloudy){
 const periodAt=t=>t<5?__t('شەو'):t<11?__t('بەیانی'):t<15?__t('نیوەڕۆ'):t<19.5?__t('ئێوارە'):__t('شەو');
 function pill(cls,txt){return `<span class="pill ${cls}"><i></i>${txt}</span>`;}
 
-function render(){
+function render(full=true){
   const r=st.cur||compute(st.t,0), t=st.t;
   // sky
   const sun=sunAt(t);
@@ -1355,8 +1355,12 @@ function render(){
   setLabel('tSol',__t('سۆلار|')+f1(r.sol)+' kW',r.sol>.03?'':'off');
   setLabel('tGen',__t('مۆلیدە|')+(r.gen>.02?f1(r.gen)+' kW':__t('کوژاوە')),r.gen>.02?'':'off');
   setLabel('tHouse',__t('ماڵ|')+f1(r.L)+' kW',r.unmet>.05?'bad':'');
-  // status card
+  // the picture, clock, slider and time cursor move every frame so the animation stays smooth
   $('clock').textContent=fmtT(t);
+  $('time').value=t.toFixed(2);
+  $('tlCur').setAttribute('x1',tx(t)); $('tlCur').setAttribute('x2',tx(t));
+  if(!full) return;
+  // status card (the cards below are only refreshed about 11 times a second)
   let h='';
   h+=r.g?pill('p-info',__t('کارەبای حکومی هاتووە')):pill('p-warn',__t('کارەبای حکومی بڕاوە'));
   if(r.sUse>.05) h+=pill('p-ok',__t('سۆلار ')+f1(r.sUse)+__t(' kW دەدات بە ماڵ'));
@@ -1393,8 +1397,7 @@ function render(){
   const tot=Math.max(.01,d.sol+d.bat+d.grd+d.gen);
   setH($('mix'),rows.map(([n,v,c])=>`<div class="r"><span>${n}</span><div class="bar"><span style="width:${(v/tot*100).toFixed(1)}%;background:${c}"></span></div><b>${f1(v)}</b></div>`).join('')+
     (d.unmet>.05?`<div class="mut" style="color:var(--load)">${__t('بێ کارەبا:')} ${f1(d.unmet)} kWh</div>`:''));
-  $('time').value=t.toFixed(2);
-  drawTL(); $('tlCur').setAttribute('x1',tx(t)); $('tlCur').setAttribute('x2',tx(t)); renderCompare(r);
+  drawTL(); renderCompare(r);
   // environmental impact (approximate factors)
   const genCO2=d.gen*1.0, gridCO2=d.grd*0.7, saved=d.solProd*0.85;
   const cmax=Math.max(1,genCO2,gridCO2);
@@ -1422,9 +1425,9 @@ function frame(now){
       if(st.t>=24){st.t-=24;st.day={solProd:0,sol:0,bat:0,grd:0,gen:0,unmet:0};st.dayNo={grd:0,gen:0,unmet:0};st.hist=[];st.slot=-1;}
       integrate(step);dt-=step;}
   }else st.cur=compute(st.t,0.05);
-  // the simulation keeps running, but the page is only redrawn about 11 times a second,
-  // and not at all while the tab is hidden or none of the live parts are on screen
-  if(!document.hidden&&liveOnScreen>0&&now-lastRender>=90){lastRender=now;render();}
+  // the picture is drawn every frame; the number cards about 11 times a second;
+  // nothing is drawn while the tab is hidden or none of the live parts are on screen
+  if(!document.hidden&&liveOnScreen>0){const full=now-lastRender>=90;if(full)lastRender=now;render(full);}
   requestAnimationFrame(frame);
 }
 
